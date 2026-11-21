@@ -1,0 +1,96 @@
+from fastapi import FastAPI, Request, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
+from pathlib import Path
+import os
+
+from app.settings import SESSION_SECRET, DASHBOARD_PASSWORD_HASH
+
+app = FastAPI(title="Jyotirling Shivmath Shorts Dashboard")
+if SESSION_SECRET:
+    app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, https_only=True, same_site="lax")
+
+WEB = Path(__file__).resolve().parent.parent / "web"
+app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
+
+def require_login(request: Request):
+    if not request.session.get("authenticated"):
+        raise HTTPException(status_code=401, detail="Login required")
+
+@app.get("/")
+def home():
+    return FileResponse(WEB / "index.html")
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "service": "shorts-review-dashboard", "authentication_configured": bool(DASHBOARD_PASSWORD_HASH and SESSION_SECRET)}
+
+@app.post("/api/login")
+async def login(request: Request):
+    # Password verification is implemented in auth.py; do not accept login until configured.
+    from app.auth import verify_password
+    if not DASHBOARD_PASSWORD_HASH or not SESSION_SECRET:
+        raise HTTPException(status_code=503, detail="Dashboard authentication is not configured.")
+    data = await request.json()
+    if not verify_password(str(data.get("password", "")), DASHBOARD_PASSWORD_HASH):
+        raise HTTPException(status_code=401, detail="Incorrect password.")
+    request.session.clear()
+    request.session["authenticated"] = True
+    return {"ok": True}
+
+@app.post("/api/logout")
+def logout(request: Request):
+    request.session.clear()
+    return {"ok": True}
+
+@app.get("/api/session")
+def session_status(request: Request):
+    return {"authenticated": bool(request.session.get("authenticated"))}
+
+@app.get("/api/shorts")
+def list_shorts(request: Request):
+    require_login(request)
+    from app.store import list_items
+    return {"items": list_items()}
+
+@app.post("/api/import/latest")
+async def import_latest(request: Request):
+    require_login(request)
+    from app.creator import import_latest_artifact
+    return await import_latest_artifact()
+
+@app.post("/api/shorts/{short_id}/decision")
+async def decision(short_id: str, request: Request):
+    require_login(request)
+    data = await request.json()
+    from app.store import set_decision
+    try:
+        return set_decision(short_id, data.get("decision"))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+@app.post("/api/shorts/{short_id}/schedule")
+async def schedule(short_id: str, request: Request):
+    require_login(request)
+    data = await request.json()
+    from app.store import schedule_item
+    try:
+        return schedule_item(short_id, data.get("publish_at"))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+@app.get("/media/{short_id}")
+def media(short_id: str, request: Request):
+    require_login(request)
+    from app.store import get_media_path
+    path = get_media_path(short_id)
+    if not path:
+        raise HTTPException(status_code=404, detail="Video not found")
+    return FileResponse(path, media_type="video/mp4")
+
+@app.get("/api/history")
+def history(request: Request):
+    require_login(request)
+    from app.store import list_history
+    return {"items": list_history()}
