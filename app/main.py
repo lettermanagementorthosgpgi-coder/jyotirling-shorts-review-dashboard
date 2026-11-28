@@ -80,6 +80,17 @@ async def import_latest(request: Request):
     return await import_latest_artifact()
 
 
+@app.put("/api/shorts/{short_id}/copy")
+async def update_short_copy(short_id: str, request: Request):
+    require_login(request)
+    data = await request.json()
+    from app.store import update_copy
+    try:
+        return update_copy(short_id, data.get("title"), data.get("description"))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 @app.post("/api/shorts/{short_id}/decision")
 async def decision(short_id: str, request: Request):
     require_login(request)
