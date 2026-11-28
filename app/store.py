@@ -53,6 +53,30 @@ def _get(c,sid):
     r=c.execute("SELECT * FROM shorts WHERE id=?",(sid,)).fetchone()
     return dict(r) if r else None
 
+def update_copy(sid, title, description):
+    title = str(title or "").strip()
+    description = str(description or "")
+    if not title:
+        raise ValueError("Title cannot be empty.")
+    if len(title) > 300 or len(description) > 10000:
+        raise ValueError("Title or description is too long.")
+    now = datetime.now(timezone.utc).isoformat()
+    with _conn() as c:
+        r = _get(c, sid)
+        if not r:
+            raise ValueError("Short not found.")
+        if r["status"] in ("uploaded", "scheduled", "uploading"):
+            raise ValueError("Published or queued items cannot be edited here.")
+        raw = json.loads(r.get("raw_metadata") or "{}")
+        raw["title"] = title
+        raw["description"] = description
+        c.execute(
+            "UPDATE shorts SET title=?,description=?,raw_metadata=?,updated_at=? WHERE id=?",
+            (title, description, json.dumps(raw, ensure_ascii=False), now, sid),
+        )
+    return {"id": sid, "title": title, "description": description, "saved": True}
+
+
 def set_decision(sid, decision):
     if decision not in ("approved","rejected"): raise ValueError("Decision must be approved or rejected.")
     now=datetime.now(timezone.utc).isoformat()
