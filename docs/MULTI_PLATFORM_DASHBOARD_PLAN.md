@@ -20,15 +20,29 @@ Build one independent publishing dashboard with a shared media/review workflow a
 - Rumble: planned; confirm supported upload/API workflow before implementation.
 - Other platforms: add only after confirming their official publishing method and permissions.
 
+## Friday Release ingestion (required first-class workflow)
+
+- Source repository: `lettermanagementorthosgpgi-coder/jyotirlingshivmathlive`.
+- Source: GitHub Release tag `Friday` (discover releases dynamically, with `Friday` selected by default).
+- Match the existing YouTube planner's package convention: list every asset matching `short_<number>_package.zip` (not only a hard-coded 10), and sort numerically.
+- Current inspected Friday Release (2026-11-28) contains `short_01_package.zip` through `short_10_package.zip`, plus `shorts_manifest.json`, `source.mp4`, and `youtube_shorts_package.zip`.
+- Import/show the individual `short_<number>_package.zip` entries as the schedulable Shorts. Do not list `source.mp4` or the aggregate `youtube_shorts_package.zip` as individual Shorts.
+- Read the ZIP metadata/manifest to populate the correct video preview, title, description, hashtags, tags, and other supported fields. Do not guess metadata; show unavailable fields as unavailable.
+- The dashboard must discover all matching packages in the selected release automatically, including future releases with more or fewer Shorts. Refreshing the release list must not duplicate already imported items.
+- Keep the source uploader and its GitHub token out of browser code. Use a secure server-side GitHub connection with read-only access to the source repository; do not request the user's PAT in the dashboard.
+- The existing YouTube upload planner/repository is reference-only. Do not edit it or its workflows.
+
 ## Facebook-first implementation sequence
 
 1. Build the platform selector and Facebook publishing workspace.
-2. Add secure server-side configuration for the Meta app and Page authorization. Do not accept tokens pasted into the UI.
-3. Add media selection/import, video preview, caption/title fields, and platform-specific validation.
-4. Implement the Facebook Reels upload lifecycle on the server, including resumable/binary transfer where required.
-5. Show upload progress and the resulting Facebook media ID/status.
-6. Keep the final publish/finish action behind an explicit confirmation.
-7. Test with a non-public/draft-safe workflow where Meta supports it; otherwise use a clearly confirmed test publication.
+2. Implement secure server-side discovery of the Friday Release and all individual Short ZIP packages as specified above.
+3. Import and persist package media/metadata so it remains available after the GitHub Release retention/asset changes; show a preview and editable Facebook caption/title.
+4. Add secure server-side configuration for the Meta app and Page authorization. Do not accept tokens pasted into the UI.
+5. Implement the Facebook Reels upload lifecycle on the server, including resumable/binary transfer where required.
+6. Show upload progress and the resulting Facebook media ID/status.
+7. Add per-video date/time selection and a durable schedule queue. Verify the current Meta API's supported scheduling method; if native future scheduling is unavailable for Reels, upload/prepare the media and use a reliable server-side publish worker at the chosen time. Never claim scheduled until this is implemented and tested.
+8. Keep the final scheduling/publish action behind explicit confirmation; do not publish during import or preview.
+9. Test with a clearly confirmed test publication before enabling normal scheduling.
 
 ## Shared workflow planned for all platforms
 
