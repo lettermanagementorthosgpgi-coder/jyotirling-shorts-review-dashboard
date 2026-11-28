@@ -33,6 +33,13 @@ def _public(r):
 def add_imported(metadata, video_path, srt_path, run_id):
     sid=str(uuid.uuid4()); now=datetime.now(timezone.utc).isoformat()
     with _conn() as c:
+        # A source package is imported only once; retrying the same package is safe.
+        existing=c.execute(
+            "SELECT id FROM shorts WHERE source_run_id=? AND title=? LIMIT 1",
+            (str(run_id), metadata.get("title","Untitled Short"))
+        ).fetchone()
+        if existing:
+            return existing["id"]
         c.execute("""INSERT INTO shorts
         (id,title,description,hashtags,tags,video_path,srt_path,source_run_id,status,created_at,updated_at,raw_metadata)
         VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
