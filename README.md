@@ -12,14 +12,14 @@ Independent, approval-first publishing dashboard. Facebook is the first platform
 ## Current implementation
 - A self-contained, single-file frontend at `website/facebook-upload.html` (CSS and JavaScript are embedded).
 - Authenticated backend endpoints for listing GitHub Releases and individual Short ZIP assets.
-- Authenticated ZIP inspection endpoint: downloads the selected individual ZIP server-side and returns a safe file inventory plus JSON metadata structure. It does not extract or persist files.
+- Authenticated ZIP inspection endpoint for safe inventory and metadata review.
+- Authenticated import endpoint for individual Release packages: validates ZIP paths and size limits, reads the metadata JSON, extracts the named video and optional SRT into persistent backend storage, and adds the Short to the review database.
+- Import is idempotent for the same Release asset. Imported videos can be previewed in the dashboard; title and description can be edited and saved.
 - Facebook Page token connection UI and backend validation against Meta. The token is encrypted server-side and is never returned to the browser.
 - Facebook connection status and disconnect endpoints.
 - Frontend upload instructions: `docs/WEBSITE_UPLOAD_INSTRUCTIONS.md`.
 
 ## Not yet implemented
-- ZIP import and persistent media storage.
-- Video preview and editable Facebook caption/title.
 - Facebook Reels upload/finalization.
 - Durable Facebook schedule queue and background publishing worker.
 - YouTube, Rumble, and other platform adapters.
