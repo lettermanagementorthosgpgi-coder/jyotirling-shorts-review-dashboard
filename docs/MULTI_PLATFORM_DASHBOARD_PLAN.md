@@ -66,3 +66,13 @@ Build one independent publishing dashboard with a shared media/review workflow a
 ## Current status
 
 This document records the agreed direction. The current static dashboard is only a UI foundation; it is not yet a working uploader. Facebook API upload and production hosting must not be described as operational until implemented and tested end-to-end.
+
+## Website deployment decision (confirmed by user)
+
+- The public dashboard entry page will be hosted on the user's existing GitHub Pages website: `jyotirlingshivmath.in`, as a standalone page alongside the existing YouTube HTML upload page.
+- Proposed page path: `facebook-upload.html` (final URL: `https://jyotirlingshivmath.in/facebook-upload.html`, subject to the site's existing custom-domain routing).
+- GitHub Pages is static hosting only. It will serve the HTML/CSS/JavaScript frontend; it must not contain GitHub PATs, Meta Page tokens, app secrets, or database credentials.
+- The authenticated backend/API, persistent queue/database, media storage, and scheduled publishing worker must run on a separate HTTPS-capable backend host. The website page will call that backend using an explicitly configured API base URL and secure session/authentication.
+- Configure CORS to allow only the user's website origin. Use secure, HttpOnly, SameSite cookies or another reviewed session mechanism; do not place long-lived secrets in localStorage or URL parameters.
+- Do not alter the existing YouTube HTML page or its upload workflow.
+- The website repository is `jyotirlingshivmath/jyotirlingshivmath.github.io` (public, default branch `main`). Current GitHub connection has read-only access to that repository, so the new page must not be committed there until write access is explicitly granted or the user chooses to add the prepared HTML page themselves.
