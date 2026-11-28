@@ -70,7 +70,8 @@ Build one independent publishing dashboard with a shared media/review workflow a
 - Facebook-first UI and GitHub Pages hand-off bundle are prepared.
 - Backend can list Releases and individual Short ZIP assets.
 - An authenticated ZIP inspection endpoint downloads a selected package server-side and returns file inventory plus metadata JSON shape. It does not extract, persist, preview, or publish files.
-- ZIP import, metadata mapping, video preview, Facebook authorization/upload, durable scheduling, and production hosting remain unimplemented.
+- Single-file HTML now includes Facebook Page token connection UI, server-side Meta token verification, encrypted-at-rest storage, connection status, and disconnect endpoints. This requires a persistent `FACEBOOK_TOKEN_ENCRYPTION_KEY` secret and persistent backend storage; no actual Page token has been entered or stored yet.
+- ZIP import, metadata mapping, video preview, Facebook Reels upload, durable scheduling, and production hosting remain unimplemented. The Facebook connection flow is code-complete but cannot be used until the backend is hosted and configured.
 - The dashboard is not yet a working uploader. Facebook API upload and production hosting must not be described as operational until implemented and tested end-to-end.
 
 ## Website deployment decision (confirmed by user)
