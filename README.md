@@ -1,42 +1,33 @@
 # Jyotirling Shivmath — Multi-Platform Publishing Dashboard
 
-Independent, approval-first publishing dashboard. Facebook is the first platform integration; YouTube, Rumble, and other destinations remain planned until separately implemented and tested.
+Independent, approval-first publishing dashboard. Facebook is the first platform integration; YouTube, Rumble, and other destinations remain future adapters.
 
-## Repository boundaries
-- Work for this dashboard is isolated in this repository.
-- The existing YouTube uploader, Shorts Creator, Live Scheduler, and Live repository are reference-only and must not be modified.
-- The source for Shorts is the Friday Release in `lettermanagementorthosgpgi-coder/jyotirlingshivmathlive`.
-- The dashboard lists individual assets matching `short_<number>_package.zip`; it excludes the source MP4 and aggregate ZIP.
-- No video is uploaded, scheduled, or published by the current implementation.
+## GitHub-only architecture
+- Website frontend: one self-contained HTML file at `website/facebook-upload.html`, intended for `https://jyotirlingshivmath.in/facebook-upload.html`.
+- The browser connects directly to GitHub using a Fine-grained Personal Access Token. The token is kept in browser session storage by default; the optional remember setting stores it in local storage.
+- The frontend reads individual `short_<number>_package.zip` assets from Friday Release in `lettermanagementorthosgpgi-coder/jyotirlingshivmathlive`.
+- The user previews the video, edits the Facebook title/caption, chooses publish-now or a future time, and explicitly approves adding it to `facebook_queue/queue.json`.
+- GitHub Actions runs the Facebook Reels worker. It is dispatched immediately after approval and also has a 30-minute fallback schedule.
+- The worker downloads the selected ZIP on the runner, uploads the MP4 through Meta's Page Reels API, and writes status/history back to the queue.
+- Facebook Page credentials are stored as GitHub Actions repository Secrets; they are never placed in the HTML or queue.
 
-## Current implementation
-- A self-contained, single-file frontend at `website/facebook-upload.html` (CSS and JavaScript are embedded).
-- Authenticated backend endpoints for listing GitHub Releases and individual Short ZIP assets.
-- Authenticated ZIP inspection endpoint for safe inventory and metadata review.
-- Authenticated import endpoint for individual Release packages: validates ZIP paths and size limits, reads the metadata JSON, extracts the named video and optional SRT into persistent backend storage, and adds the Short to the review database.
-- Import is idempotent for the same Release asset. Imported videos can be previewed in the dashboard; title and description can be edited and saved.
-- Facebook Page token connection UI and backend validation against Meta. The token is encrypted server-side and is never returned to the browser.
-- Facebook connection status and disconnect endpoints.
-- Frontend upload instructions: `docs/WEBSITE_UPLOAD_INSTRUCTIONS.md`.
+## Required repository setup
+Create these GitHub Actions Secrets in this dashboard repository:
+- `FACEBOOK_PAGE_ACCESS_TOKEN`: Page Access Token with the required Page publishing permissions.
+- `FACEBOOK_PAGE_ID`: `220330131330351`.
+- `SOURCE_REPOSITORY_TOKEN`: optional; only required if the Live source repository is private.
 
-## Not yet implemented
-- Facebook Reels upload/finalization.
-- Durable Facebook schedule queue and background publishing worker.
-- YouTube, Rumble, and other platform adapters.
-- Production backend hosting and end-to-end tests.
+The browser Fine-grained Personal Access Token needs, for this dashboard repository:
+- Contents: Read and write.
+- Actions: Read and write.
 
-## Security and backend configuration
-- GitHub and Meta credentials stay server-side; never place them in browser files or Git history.
-- Use HTTPS, a strong dashboard password, a random session secret, secure session cookies, and restricted CORS.
-- Configure `GITHUB_TOKEN`, `DASHBOARD_PASSWORD_HASH`, `SESSION_SECRET`, `SOURCE_REPOSITORY`, `FRONTEND_ORIGIN`, `FACEBOOK_PAGE_ID`, `FACEBOOK_TOKEN_ENCRYPTION_KEY`, and persistent `DATA_DIR` in the backend host.
-- Give the backend GitHub token read-only access to the required source repository.
-- Generate the Fernet encryption key once with:
-  ```bash
-  python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-  ```
-- Save that key only in the backend host's secret manager. Keep the same key permanently: changing or losing it makes the saved Facebook token unreadable.
-- Mount a durable persistent volume at `DATA_DIR` (default `./data`) so the encrypted token survives service restarts and redeployments.
-- Keep all publishing behind explicit user confirmation; import and inspection must never publish.
+The source Live repository is read-only and must not be modified by this project.
 
-## Deployment
-The frontend is intended for the existing GitHub Pages website at `https://jyotirlingshivmath.in/facebook-upload.html`. GitHub Pages hosts only the static frontend. A separate HTTPS backend with persistent storage and a worker is required before login, Release discovery, imports, or publishing can work on the public site.
+## Safety and workflow
+- Import/preview is local to the browser and does not publish.
+- Only an explicit `Approve & Add to Facebook Queue` action writes an approved item to the queue.
+- The scheduler processes only items with `approved: true` and `status: pending`.
+- Existing YouTube uploader, Shorts Creator, Live Scheduler, and Live repository are reference-only and remain untouched.
+- No workflow is merged or deployed automatically by this work.
+
+See `docs/GITHUB_ACTIONS_FACEBOOK_SETUP.md` for one-time setup.
