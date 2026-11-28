@@ -15,4 +15,5 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt pytest
+      - run: python -m py_compile facebook_reels_scheduler.py
       - run: pytest -q
