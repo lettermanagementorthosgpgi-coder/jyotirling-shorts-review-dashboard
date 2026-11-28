@@ -1,37 +1,49 @@
 from fastapi import FastAPI, Request, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from pathlib import Path
-import os
 
 from app.settings import SESSION_SECRET, DASHBOARD_PASSWORD_HASH, FRONTEND_ORIGIN
 
 app = FastAPI(title="Jyotirling Shivmath Shorts Dashboard")
 if FRONTEND_ORIGIN:
-    app.add_middleware(CORSMiddleware, allow_origins=[FRONTEND_ORIGIN], allow_credentials=True, allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["Content-Type"])
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[FRONTEND_ORIGIN],
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type"],
+    )
 if SESSION_SECRET:
     app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, https_only=True, same_site="none")
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 
+
 def require_login(request: Request):
     if not request.session.get("authenticated"):
-        raise HTTPException(status_code=401, detail="Login required")
+        raise HTTPException(status_code=401, detail="Login required.")
+
 
 @app.get("/")
 def home():
     return FileResponse(WEB / "index.html")
 
+
 @app.get("/api/health")
 def health():
-    return {"ok": True, "service": "shorts-review-dashboard", "authentication_configured": bool(DASHBOARD_PASSWORD_HASH and SESSION_SECRET)}
+    return {
+        "ok": True,
+        "service": "shorts-review-dashboard",
+        "authentication_configured": bool(DASHBOARD_PASSWORD_HASH and SESSION_SECRET),
+    }
+
 
 @app.post("/api/login")
 async def login(request: Request):
-    # Password verification is implemented in auth.py; do not accept login until configured.
     from app.auth import verify_password
     if not DASHBOARD_PASSWORD_HASH or not SESSION_SECRET:
         raise HTTPException(status_code=503, detail="Dashboard authentication is not configured.")
@@ -42,14 +54,17 @@ async def login(request: Request):
     request.session["authenticated"] = True
     return {"ok": True}
 
+
 @app.post("/api/logout")
 def logout(request: Request):
     request.session.clear()
     return {"ok": True}
 
+
 @app.get("/api/session")
 def session_status(request: Request):
     return {"authenticated": bool(request.session.get("authenticated"))}
+
 
 @app.get("/api/shorts")
 def list_shorts(request: Request):
@@ -57,11 +72,13 @@ def list_shorts(request: Request):
     from app.store import list_items
     return {"items": list_items()}
 
+
 @app.post("/api/import/latest")
 async def import_latest(request: Request):
     require_login(request)
     from app.creator import import_latest_artifact
     return await import_latest_artifact()
+
 
 @app.post("/api/shorts/{short_id}/decision")
 async def decision(short_id: str, request: Request):
@@ -73,6 +90,7 @@ async def decision(short_id: str, request: Request):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
+
 @app.post("/api/shorts/{short_id}/schedule")
 async def schedule(short_id: str, request: Request):
     require_login(request)
@@ -83,14 +101,16 @@ async def schedule(short_id: str, request: Request):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
+
 @app.get("/media/{short_id}")
 def media(short_id: str, request: Request):
     require_login(request)
     from app.store import get_media_path
     path = get_media_path(short_id)
     if not path:
-        raise HTTPException(status_code=404, detail="Video not found")
+        raise HTTPException(status_code=404, detail="Video not found.")
     return FileResponse(path, media_type="video/mp4")
+
 
 @app.get("/api/history")
 def history(request: Request):
@@ -108,6 +128,7 @@ async def releases(request: Request):
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"GitHub Release lookup failed: {exc}")
 
+
 @app.get("/api/releases/{tag}/short-packages")
 async def release_packages(tag: str, request: Request):
     require_login(request)
@@ -116,6 +137,7 @@ async def release_packages(tag: str, request: Request):
         return await list_short_packages(tag)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Release package lookup failed: {exc}")
+
 
 @app.get("/api/releases/{tag}/short-packages/{asset_id}/inspect")
 async def inspect_release_package(tag: str, asset_id: int, request: Request):
@@ -133,16 +155,22 @@ async def inspect_release_package(tag: str, asset_id: int, request: Request):
 def facebook_connection_status(request: Request):
     require_login(request)
     from app.facebook_credentials import connection_status
-    return connection_status()
+    try:
+        return connection_status()
+    except RuntimeError:
+        raise HTTPException(status_code=503, detail="Facebook token encryption is not configured correctly on the backend.")
+
 
 @app.post("/api/facebook/connect")
 async def facebook_connect(request: Request):
     require_login(request)
-    # Reject cross-site form submissions; the dashboard is served from the configured origin.
     origin = request.headers.get("origin")
     if FRONTEND_ORIGIN and origin != FRONTEND_ORIGIN:
         raise HTTPException(status_code=403, detail="Untrusted request origin.")
-    data = await request.json()
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid request body.")
     token = str(data.get("page_access_token", "")).strip()
     if not token or len(token) > 8192:
         raise HTTPException(status_code=400, detail="Please enter a valid Page Access Token.")
@@ -151,8 +179,11 @@ async def facebook_connect(request: Request):
         return await validate_and_store(token)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+    except RuntimeError:
+        raise HTTPException(status_code=503, detail="Facebook token encryption is not configured correctly on the backend.")
     except Exception:
         raise HTTPException(status_code=502, detail="Meta could not verify the Page token. Please check the token and permissions.")
+
 
 @app.delete("/api/facebook/connection")
 def facebook_disconnect(request: Request):
