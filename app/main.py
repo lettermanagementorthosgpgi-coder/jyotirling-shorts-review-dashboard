@@ -1,15 +1,18 @@
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 from pathlib import Path
 import os
 
-from app.settings import SESSION_SECRET, DASHBOARD_PASSWORD_HASH
+from app.settings import SESSION_SECRET, DASHBOARD_PASSWORD_HASH, FRONTEND_ORIGIN
 
 app = FastAPI(title="Jyotirling Shivmath Shorts Dashboard")
+if FRONTEND_ORIGIN:
+    app.add_middleware(CORSMiddleware, allow_origins=[FRONTEND_ORIGIN], allow_credentials=True, allow_methods=["GET", "POST", "OPTIONS"], allow_headers=["Content-Type"])
 if SESSION_SECRET:
-    app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, https_only=True, same_site="lax")
+    app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, https_only=True, same_site="none")
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
@@ -97,21 +100,20 @@ def history(request: Request):
 
 
 @app.get("/api/releases")
-def releases(request: Request):
+async def releases(request: Request):
     require_login(request)
     from app.releases import list_releases
-    import asyncio
     try:
-        return {"items": asyncio.run(list_releases())}
+        return {"items": await list_releases()}
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"GitHub Release lookup failed: {exc}")
 
 @app.get("/api/releases/{tag}/short-packages")
-def release_packages(tag: str, request: Request):
+async def release_packages(tag: str, request: Request):
     require_login(request)
     from app.releases import list_short_packages
     import asyncio
     try:
-        return asyncio.run(list_short_packages(tag))
+        return await list_short_packages(tag)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Release package lookup failed: {exc}")
