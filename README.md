@@ -10,28 +10,32 @@ Independent, approval-first publishing dashboard. Facebook is the first platform
 - No video is uploaded, scheduled, or published by the current implementation.
 
 ## Current implementation
-- Facebook-first dashboard UI with platform placeholders.
+- A self-contained, single-file frontend at `website/facebook-upload.html` (CSS and JavaScript are embedded).
 - Authenticated backend endpoints for listing GitHub Releases and individual Short ZIP assets.
 - Authenticated ZIP inspection endpoint: downloads the selected individual ZIP server-side and returns a safe file inventory plus JSON metadata structure. It does not extract or persist files.
-- GitHub Pages hand-off bundle is in `website/`:
-  - `facebook-upload.html`
-  - `facebook-upload.css`
-  - `facebook-upload.js`
-- Website upload instructions: `docs/WEBSITE_UPLOAD_INSTRUCTIONS.md`.
+- Facebook Page token connection UI and backend validation against Meta. The token is encrypted server-side and is never returned to the browser.
+- Facebook connection status and disconnect endpoints.
+- Frontend upload instructions: `docs/WEBSITE_UPLOAD_INSTRUCTIONS.md`.
 
 ## Not yet implemented
 - ZIP import and persistent media storage.
 - Video preview and editable Facebook caption/title.
-- Meta Page authorization and Facebook Reels upload/finalization.
+- Facebook Reels upload/finalization.
 - Durable Facebook schedule queue and background publishing worker.
 - YouTube, Rumble, and other platform adapters.
 - Production backend hosting and end-to-end tests.
 
-## Security
+## Security and backend configuration
 - GitHub and Meta credentials stay server-side; never place them in browser files or Git history.
 - Use HTTPS, a strong dashboard password, a random session secret, secure session cookies, and restricted CORS.
-- Configure `GITHUB_TOKEN`, `DASHBOARD_PASSWORD_HASH`, `SESSION_SECRET`, `SOURCE_REPOSITORY`, `FRONTEND_ORIGIN`, and persistent `DATA_DIR` in the backend host.
+- Configure `GITHUB_TOKEN`, `DASHBOARD_PASSWORD_HASH`, `SESSION_SECRET`, `SOURCE_REPOSITORY`, `FRONTEND_ORIGIN`, `FACEBOOK_PAGE_ID`, `FACEBOOK_TOKEN_ENCRYPTION_KEY`, and persistent `DATA_DIR` in the backend host.
 - Give the backend GitHub token read-only access to the required source repository.
+- Generate the Fernet encryption key once with:
+  ```bash
+  python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+  ```
+- Save that key only in the backend host's secret manager. Keep the same key permanently: changing or losing it makes the saved Facebook token unreadable.
+- Mount a durable persistent volume at `DATA_DIR` (default `./data`) so the encrypted token survives service restarts and redeployments.
 - Keep all publishing behind explicit user confirmation; import and inspection must never publish.
 
 ## Deployment
