@@ -1,0 +1,212 @@
+import base64
+import io
+import json
+import os
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from datetime import datetime, timezone, timedelta
+
+API = "https://api.github.com"
+REPO = os.environ["GITHUB_REPOSITORY"]
+SOURCE_REPO = os.getenv("SOURCE_REPOSITORY", "lettermanagementorthosgpgi-coder/jyotirlingshivmathlive")
+GH_TOKEN = os.environ["GH_TOKEN"]
+PAGE_TOKEN = os.environ["FACEBOOK_PAGE_ACCESS_TOKEN"]
+PAGE_ID = os.environ["FACEBOOK_PAGE_ID"]
+GRAPH_VERSION = os.getenv("META_GRAPH_VERSION", "v27.0")
+QUEUE_PATH = "facebook_queue/queue.json"
+MAX_ZIP_BYTES = 180 * 1024 * 1024
+MAX_VIDEO_BYTES = 150 * 1024 * 1024
+
+def request_json(url, method="GET", data=None, headers=None, timeout=180):
+    h = {"User-Agent": "Jyotirling-Facebook-Reels-Scheduler", "Accept": "application/vnd.github+json"}
+    if headers:
+        h.update(headers)
+    body = urllib.parse.urlencode(data).encode() if isinstance(data, dict) else (json.dumps(data).encode() if data is not None else None)
+    req = urllib.request.Request(url, data=body, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            raw = response.read()
+            if not raw:
+                return {}
+            try:
+                return json.loads(raw.decode("utf-8"))
+            except Exception:
+                return {"raw": raw.decode("utf-8", errors="replace")}
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:1200]
+        raise RuntimeError(f"HTTP {exc.code}: {detail}") from exc
+
+def gh(path, method="GET", data=None, accept="application/vnd.github+json"):
+    return request_json(API + path, method, data, {
+        "Authorization": "Bearer " + GH_TOKEN,
+        "Accept": accept,
+        "X-GitHub-Api-Version": "2022-11-28",
+    })
+
+def load_queue():
+    path = f"/repos/{REPO}/contents/{QUEUE_PATH}"
+    current = gh(path)
+    if not current:
+        return {"queue": []}, None
+    raw = base64.b64decode(current["content"])
+    return json.loads(raw.decode("utf-8")), current["sha"]
+
+def save_queue(obj):
+    path = f"/repos/{REPO}/contents/{QUEUE_PATH}"
+    latest = gh(path)
+    payload = {
+        "message": "Update Facebook Reels publishing queue",
+        "content": base64.b64encode(json.dumps(obj, ensure_ascii=False, indent=2).encode()).decode(),
+        "branch": "main",
+    }
+    if latest and latest.get("sha"):
+        payload["sha"] = latest["sha"]
+    gh(path, "PUT", payload)
+
+def source_headers(accept="application/vnd.github+json"):
+    headers = {"Accept": accept, "User-Agent": "Jyotirling-Facebook-Reels-Scheduler"}
+    source_token = os.getenv("SOURCE_REPOSITORY_TOKEN", "")
+    if source_token:
+        headers["Authorization"] = "Bearer " + source_token
+    return headers
+
+def download_package(item):
+    release_url = f"{API}/repos/{SOURCE_REPO}/releases/tags/{urllib.parse.quote(item['release_tag'], safe='')}"
+    release = request_json(release_url, headers=source_headers())
+    asset = next((a for a in release.get("assets", []) if int(a.get("id", -1)) == int(item["asset_id"])), None)
+    if not asset:
+        raise RuntimeError("Selected Short ZIP was not found in the source Release.")
+    req = urllib.request.Request(asset["url"], headers=source_headers("application/octet-stream"))
+    with urllib.request.urlopen(req, timeout=300) as response:
+        archive_bytes = response.read(MAX_ZIP_BYTES + 1)
+    if len(archive_bytes) > MAX_ZIP_BYTES:
+        raise RuntimeError("Short ZIP exceeds the configured size limit.")
+    with zipfile.ZipFile(io.BytesIO(archive_bytes)) as archive:
+        safe_files = []
+        for info in archive.infolist():
+            name = info.filename.replace("\\", "/")
+            if name.startswith("/") or any(part in ("..", "") for part in name.split("/") if part != ""):
+                raise RuntimeError("Unsafe ZIP member path rejected.")
+            if info.file_size > MAX_VIDEO_BYTES:
+                raise RuntimeError("A ZIP member exceeds the configured size limit.")
+            if not info.is_dir():
+                safe_files.append(name)
+        metadata_names = [n for n in safe_files if n.lower().endswith("_metadata.json")]
+        if len(metadata_names) != 1:
+            raise RuntimeError("Package must contain exactly one *_metadata.json file.")
+        metadata = json.loads(archive.read(metadata_names[0]).decode("utf-8-sig"))
+        video_name = str(metadata.get("video_file", "")).replace("\\", "/")
+        if video_name not in safe_files or not video_name.lower().endswith(".mp4"):
+            raise RuntimeError("Metadata video_file does not identify a safe MP4 in the package.")
+        video = archive.read(video_name)
+        if not video or len(video) > MAX_VIDEO_BYTES:
+            raise RuntimeError("MP4 is empty or exceeds the configured size limit.")
+        return video, metadata
+
+def graph_post(path, params=None, binary=None, headers=None, timeout=600):
+    url = f"https://graph.facebook.com/{GRAPH_VERSION}/{path}"
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    h = {"User-Agent": "Jyotirling-Facebook-Reels-Scheduler"}
+    if headers:
+        h.update(headers)
+    req = urllib.request.Request(url, data=binary, method="POST", headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            raw = response.read()
+            return json.loads(raw.decode("utf-8")) if raw else {}
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:1500]
+        raise RuntimeError(f"Meta Graph API HTTP {exc.code}: {detail}") from exc
+
+def publish_reel(item):
+    video, metadata = download_package(item)
+    title = str(item.get("title") or metadata.get("title") or "Jyotirling Shivmath")[:100]
+    description = str(item.get("description") or metadata.get("description") or "")[:5000]
+    mode = item.get("publish_mode", "scheduled")
+    if mode == "now":
+        video_state = "PUBLISHED"
+        scheduled_time = None
+    else:
+        scheduled = datetime.fromisoformat(str(item["scheduled_at"]).replace("Z", "+00:00"))
+        if scheduled.tzinfo is None:
+            raise RuntimeError("scheduled_at must include a timezone.")
+        scheduled = scheduled.astimezone(timezone.utc)
+        now = datetime.now(timezone.utc)
+        if scheduled < now + timedelta(minutes=10):
+            raise RuntimeError("Meta requires a scheduled Reel time at least 10 minutes in the future. Please choose a later time.")
+        if scheduled > now + timedelta(days=30):
+            raise RuntimeError("The selected Reel date is more than 30 days away.")
+        video_state = "SCHEDULED"
+        scheduled_time = str(int(scheduled.timestamp()))
+
+    started = graph_post(f"{PAGE_ID}/video_reels", {
+        "upload_phase": "START",
+        "access_token": PAGE_TOKEN,
+    })
+    video_id = str(started.get("video_id", ""))
+    upload_url = started.get("upload_url")
+    if not video_id or not upload_url:
+        raise RuntimeError("Meta did not return a valid Reel upload session.")
+    upload_headers = {
+        "Authorization": "OAuth " + PAGE_TOKEN,
+        "offset": "0",
+        "file_size": str(len(video)),
+        "Content-Type": "application/octet-stream",
+    }
+    req = urllib.request.Request(upload_url, data=video, method="POST", headers=upload_headers)
+    try:
+        with urllib.request.urlopen(req, timeout=600) as response:
+            upload_result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError("Meta video transfer failed: " + exc.read().decode("utf-8", errors="replace")[:1200]) from exc
+    if upload_result.get("success") is False:
+        raise RuntimeError("Meta rejected the uploaded video binary.")
+
+    finish_params = {
+        "upload_phase": "FINISH",
+        "video_id": video_id,
+        "video_state": video_state,
+        "title": title,
+        "description": description,
+        "access_token": PAGE_TOKEN,
+    }
+    if scheduled_time:
+        finish_params["scheduled_publish_time"] = scheduled_time
+    finished = graph_post(f"{PAGE_ID}/video_reels", finish_params)
+    if finished.get("success") is not True and not finished.get("post_id"):
+        raise RuntimeError("Meta did not confirm Reel finalization: " + json.dumps(finished)[:1000])
+    return {"facebook_video_id": video_id, "facebook_post_id": finished.get("post_id"), "facebook_state": video_state}
+
+def main():
+    if not PAGE_TOKEN or not PAGE_ID:
+        raise RuntimeError("Missing FACEBOOK_PAGE_ACCESS_TOKEN or FACEBOOK_PAGE_ID GitHub Secret.")
+    obj, _ = load_queue()
+    entries = obj.setdefault("queue", [])
+    pending = [x for x in entries if x.get("status") == "pending" and x.get("approved") is True]
+    if not pending:
+        print("No approved Facebook items pending.")
+        return
+    for item in sorted(pending, key=lambda x: str(x.get("scheduled_at", ""))):
+        item["status"] = "uploading"
+        item["started_at"] = datetime.now(timezone.utc).isoformat()
+        save_queue(obj)
+        try:
+            result = publish_reel(item)
+            item.update(result)
+            item["status"] = "scheduled" if result["facebook_state"] == "SCHEDULED" else "published"
+            item["processed_at"] = datetime.now(timezone.utc).isoformat()
+            item["message"] = "Meta confirmed the Reel submission."
+            print(item["message"], item.get("asset_name"), item.get("status"))
+        except Exception as exc:
+            item["status"] = "error"
+            item["error"] = str(exc)[:1800]
+            item["processed_at"] = datetime.now(timezone.utc).isoformat()
+            print("FACEBOOK REEL ERROR", item.get("asset_name"), item["error"])
+        save_queue(obj)
+
+if __name__ == "__main__":
+    main()
