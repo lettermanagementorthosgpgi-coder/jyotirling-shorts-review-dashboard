@@ -7,3 +7,4 @@ DASHBOARD_PASSWORD_HASH = os.getenv("DASHBOARD_PASSWORD_HASH", "")
 SESSION_SECRET = os.getenv("SESSION_SECRET", "")
 DATA_DIR = Path(os.getenv("DATA_DIR", "./data")).resolve()
 MAX_IMPORT_MB = int(os.getenv("MAX_IMPORT_MB", "1200"))
+\n# Read-only source for Friday Release Shorts packages\nSOURCE_REPOSITORY = os.getenv("SOURCE_REPOSITORY", "lettermanagementorthosgpgi-coder/jyotirlingshivmathlive")\n
