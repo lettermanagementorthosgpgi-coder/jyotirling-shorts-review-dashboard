@@ -143,8 +143,6 @@ def publish_reel(item):
         now = datetime.now(timezone.utc)
         if scheduled < now + timedelta(minutes=10):
             raise RuntimeError("Meta requires a scheduled Reel time at least 10 minutes in the future. Please choose a later time.")
-        if scheduled > now + timedelta(days=30):
-            raise RuntimeError("The selected Reel date is more than 30 days away.")
         video_state = "SCHEDULED"
         scheduled_time = str(int(scheduled.timestamp()))
 
