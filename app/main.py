@@ -116,3 +116,14 @@ async def release_packages(tag: str, request: Request):
         return await list_short_packages(tag)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Release package lookup failed: {exc}")
+
+@app.get("/api/releases/{tag}/short-packages/{asset_id}/inspect")
+async def inspect_release_package(tag: str, asset_id: int, request: Request):
+    require_login(request)
+    from app.releases import inspect_short_package
+    try:
+        return await inspect_short_package(tag, asset_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Package inspection failed: {exc}")
