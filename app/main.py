@@ -94,3 +94,24 @@ def history(request: Request):
     require_login(request)
     from app.store import list_history
     return {"items": list_history()}
+
+
+@app.get("/api/releases")
+def releases(request: Request):
+    require_login(request)
+    from app.releases import list_releases
+    import asyncio
+    try:
+        return {"items": asyncio.run(list_releases())}
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"GitHub Release lookup failed: {exc}")
+
+@app.get("/api/releases/{tag}/short-packages")
+def release_packages(tag: str, request: Request):
+    require_login(request)
+    from app.releases import list_short_packages
+    import asyncio
+    try:
+        return asyncio.run(list_short_packages(tag))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Release package lookup failed: {exc}")
