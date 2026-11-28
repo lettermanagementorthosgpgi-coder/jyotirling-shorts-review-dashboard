@@ -151,6 +151,18 @@ async def inspect_release_package(tag: str, asset_id: int, request: Request):
         raise HTTPException(status_code=502, detail=f"Package inspection failed: {exc}")
 
 
+@app.post("/api/releases/{tag}/short-packages/{asset_id}/import")
+async def import_release_short(tag: str, asset_id: int, request: Request):
+    require_login(request)
+    from app.release_import import import_release_package
+    try:
+        return await import_release_package(tag, asset_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Short import failed: {exc}")
+
+
 @app.get("/api/facebook/connection")
 def facebook_connection_status(request: Request):
     require_login(request)
