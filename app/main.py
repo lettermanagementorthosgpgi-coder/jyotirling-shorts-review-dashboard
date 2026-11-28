@@ -112,7 +112,6 @@ async def releases(request: Request):
 async def release_packages(tag: str, request: Request):
     require_login(request)
     from app.releases import list_short_packages
-    import asyncio
     try:
         return await list_short_packages(tag)
     except Exception as exc:
