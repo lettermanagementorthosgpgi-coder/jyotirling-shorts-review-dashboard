@@ -1,4 +1,5 @@
-/* Set window.DASHBOARD_API_BASE to your HTTPS backend URL before deployment. */
+/* Replace this placeholder with the HTTPS backend URL after backend hosting is configured. */
+window.DASHBOARD_API_BASE = "https://YOUR-BACKEND-DOMAIN";
 const $=id=>document.getElementById(id);
 const API_BASE=(window.DASHBOARD_API_BASE||"").replace(/\/$/,"");
 async function api(url,opts={}){const r=await fetch(API_BASE+url,{credentials:"include",headers:{"Content-Type":"application/json",...(opts.headers||{})},...opts});if(!r.ok){let d={};try{d=await r.json()}catch{}throw Error(d.detail||"Request failed: "+r.status)}return r.json()}
