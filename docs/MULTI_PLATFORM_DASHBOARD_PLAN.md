@@ -56,8 +56,10 @@ Build one independent publishing dashboard with a shared media/review workflow a
 
 ## Architecture
 
+- **Single-file desktop page:** deliver the user-facing uploader as one self-contained `facebook-upload.html`, with CSS and JavaScript embedded. The page must work when copied alone to the user's GitHub Pages website; do not require separate CSS/JS files.
+- Keep internal backend modules, platform adapters, queue workers, and storage separate on the server. A single HTML frontend does not mean one-file backend architecture.
 - Shared dashboard UI: media selection, preview, metadata editor, approval, schedule, and history.
-- Platform adapter interface: validation, authorization status, upload, publish/finalize, and status lookup.
+- Platform adapter interface: validation, authorization status, upload, publish/finalize, and status lookup. Each platform gets its own credential record and adapter; future multi-platform selection and per-platform scheduling must not mix tokens or queues.
 - Facebook adapter first; future adapters must not share or reuse another platform's credentials.
 - Server-side job/queue layer for long-running uploads and retries.
 - Persistent database/storage for media metadata, approval records, upload state, and audit history.
