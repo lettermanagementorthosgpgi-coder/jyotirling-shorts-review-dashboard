@@ -127,3 +127,38 @@ async def inspect_release_package(tag: str, asset_id: int, request: Request):
         raise HTTPException(status_code=400, detail=str(exc))
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Package inspection failed: {exc}")
+
+
+@app.get("/api/facebook/connection")
+def facebook_connection_status(request: Request):
+    require_login(request)
+    from app.facebook_credentials import connection_status
+    return connection_status()
+
+@app.post("/api/facebook/connect")
+async def facebook_connect(request: Request):
+    require_login(request)
+    # Reject cross-site form submissions; the dashboard is served from the configured origin.
+    origin = request.headers.get("origin")
+    if FRONTEND_ORIGIN and origin != FRONTEND_ORIGIN:
+        raise HTTPException(status_code=403, detail="Untrusted request origin.")
+    data = await request.json()
+    token = str(data.get("page_access_token", "")).strip()
+    if not token or len(token) > 8192:
+        raise HTTPException(status_code=400, detail="Please enter a valid Page Access Token.")
+    from app.facebook_credentials import validate_and_store
+    try:
+        return await validate_and_store(token)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except Exception:
+        raise HTTPException(status_code=502, detail="Meta could not verify the Page token. Please check the token and permissions.")
+
+@app.delete("/api/facebook/connection")
+def facebook_disconnect(request: Request):
+    require_login(request)
+    origin = request.headers.get("origin")
+    if FRONTEND_ORIGIN and origin != FRONTEND_ORIGIN:
+        raise HTTPException(status_code=403, detail="Untrusted request origin.")
+    from app.facebook_credentials import disconnect
+    return disconnect()
