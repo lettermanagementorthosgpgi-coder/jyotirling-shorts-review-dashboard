@@ -5,7 +5,7 @@ import re
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from app.settings import DATA_DIR, MAX_IMPORT_MB
+from app.settings import DATA_DIR, MAX_IMPORT_MB, SOURCE_REPOSITORY
 from app.releases import _release_for_tag, _get, PACKAGE_RE
 from app.store import add_imported
 
@@ -34,7 +34,7 @@ async def import_release_package(tag: str, asset_id: int):
         raise ValueError("Package exceeds the configured import size limit.")
 
     response = await _get(
-        f"https://api.github.com/repos/{__import__('app.settings', fromlist=['SOURCE_REPOSITORY']).SOURCE_REPOSITORY}/releases/assets/{asset_id}",
+        f"https://api.github.com/repos/{SOURCE_REPOSITORY}/releases/assets/{asset_id}",
         accept="application/octet-stream",
     )
     data = response.content
