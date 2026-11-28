@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);async function api(url,opts={}){const r=await fetch(url,{credentials:"same-origin",headers:{"Content-Type":"application/json",...(opts.headers||{})},...opts});if(!r.ok){let d={};try{d=await r.json()}catch{}throw Error(d.detail||"Request failed: "+r.status)}return r.json()}
 function showApp(on){$("login").hidden=on;$("app").hidden=!on}
-async function check(){try{const s=await api("/api/session");showApp(s.authenticated);if(s.authenticated)await load()}catch{showApp(false)}}
+async function check(){try{const s=await api("/api/session");showApp(s.authenticated);if(s.authenticated){await load();await loadReleases();await loadPackages()}}catch{showApp(false)}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginMsg").textContent="Checking…";try{await api("/api/login",{method:"POST",body:JSON.stringify({password:$("password").value})});$("password").value="";$("loginMsg").textContent="";await check()}catch(x){$("loginMsg").textContent=x.message}});
 $("logout").onclick=async()=>{await api("/api/logout",{method:"POST"});showApp(false)};
 $("refresh").onclick=load;
