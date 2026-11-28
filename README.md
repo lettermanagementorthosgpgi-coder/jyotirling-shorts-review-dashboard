@@ -17,11 +17,11 @@ Create these GitHub Actions Secrets in this dashboard repository:
 - `FACEBOOK_PAGE_ID`: `220330131330351`.
 - `SOURCE_REPOSITORY_TOKEN`: optional; only required if the Live source repository is private.
 
-The browser Fine-grained Personal Access Token needs, for this dashboard repository:
-- Contents: Read and write.
-- Actions: Read and write.
+The browser Fine-grained Personal Access Token needs access to both repositories:
+- Dashboard repository: Contents read/write and Actions read/write.
+- Live source repository: Contents read-only.
 
-The source Live repository is read-only and must not be modified by this project.
+The source Live repository is read-only and must not be modified by this project. Add the same token as the `SOURCE_REPOSITORY_TOKEN` Actions Secret so the worker can download private Release assets.
 
 ## Safety and workflow
 - Import/preview is local to the browser and does not publish.
