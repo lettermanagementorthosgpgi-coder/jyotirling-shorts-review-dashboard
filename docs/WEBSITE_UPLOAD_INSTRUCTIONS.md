@@ -26,6 +26,6 @@ The backend host must set `FRONTEND_ORIGIN=https://jyotirlingshivmath.in`, secur
 
 ## Current feature status
 
-The page currently supports dashboard login UI, Facebook Page token verification/save/disconnect through the backend, and Friday Release/package discovery. ZIP inspection reports contents only; it does not extract or import files.
+The page currently supports dashboard login UI, Facebook Page token verification/save/disconnect through the backend, Friday Release/package discovery, individual Short ZIP import, video preview, and editable title/description saved to the review database. Import extracts only the metadata-declared video and optional SRT after validating paths and size limits.
 
-ZIP import, video preview, caption editing, Facebook Reels upload, scheduling, and publishing are not yet implemented. No content is published by this page.
+Facebook Reels upload, scheduling, and publishing are not yet implemented. Import never publishes content.
