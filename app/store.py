@@ -33,6 +33,13 @@ def _public(r):
 def add_imported(metadata, video_path, srt_path, run_id):
     sid=str(uuid.uuid4()); now=datetime.now(timezone.utc).isoformat()
     with _conn() as c:
+        # A source package is imported only once; retrying the same package is safe.
+        existing=c.execute(
+            "SELECT id FROM shorts WHERE source_run_id=? AND title=? LIMIT 1",
+            (str(run_id), metadata.get("title","Untitled Short"))
+        ).fetchone()
+        if existing:
+            return existing["id"]
         c.execute("""INSERT INTO shorts
         (id,title,description,hashtags,tags,video_path,srt_path,source_run_id,status,created_at,updated_at,raw_metadata)
         VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
@@ -45,6 +52,30 @@ def add_imported(metadata, video_path, srt_path, run_id):
 def _get(c,sid):
     r=c.execute("SELECT * FROM shorts WHERE id=?",(sid,)).fetchone()
     return dict(r) if r else None
+
+def update_copy(sid, title, description):
+    title = str(title or "").strip()
+    description = str(description or "")
+    if not title:
+        raise ValueError("Title cannot be empty.")
+    if len(title) > 300 or len(description) > 10000:
+        raise ValueError("Title or description is too long.")
+    now = datetime.now(timezone.utc).isoformat()
+    with _conn() as c:
+        r = _get(c, sid)
+        if not r:
+            raise ValueError("Short not found.")
+        if r["status"] in ("uploaded", "scheduled", "uploading"):
+            raise ValueError("Published or queued items cannot be edited here.")
+        raw = json.loads(r.get("raw_metadata") or "{}")
+        raw["title"] = title
+        raw["description"] = description
+        c.execute(
+            "UPDATE shorts SET title=?,description=?,raw_metadata=?,updated_at=? WHERE id=?",
+            (title, description, json.dumps(raw, ensure_ascii=False), now, sid),
+        )
+    return {"id": sid, "title": title, "description": description, "saved": True}
+
 
 def set_decision(sid, decision):
     if decision not in ("approved","rejected"): raise ValueError("Decision must be approved or rejected.")
