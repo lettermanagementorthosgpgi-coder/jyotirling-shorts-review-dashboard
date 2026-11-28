@@ -10,15 +10,15 @@ In the private repository `lettermanagementorthosgpgi-coder/jyotirling-shorts-re
 2. Choose **New repository secret**.
 3. Add `FACEBOOK_PAGE_ACCESS_TOKEN` with the Page Access Token for Page ID `220330131330351`.
 4. Add `FACEBOOK_PAGE_ID` with value `220330131330351`.
-5. If the source repository `lettermanagementorthosgpgi-coder/jyotirlingshivmathlive` is private, add `SOURCE_REPOSITORY_TOKEN` with read-only access to that repository. If it is public, this secret is not needed.
+5. Add `SOURCE_REPOSITORY_TOKEN` with Contents: Read access to `lettermanagementorthosgpgi-coder/jyotirlingshivmathlive`. The Live repository is private, so this secret is required. You may use the same fine-grained token that the dashboard browser uses.
 
 Do not paste the Facebook Page Token into ChatGPT, the HTML file, the queue JSON, or a commit.
 
 ## 2. Create the browser GitHub token
 
-Create a Fine-grained Personal Access Token limited to the dashboard repository with:
-- **Contents: Read and write**
-- **Actions: Read and write**
+Create a Fine-grained Personal Access Token with selected access to both repositories:
+- Dashboard repository: **Contents: Read and write**, **Actions: Read and write**.
+- Live source repository: **Contents: Read-only**.
 
 The dashboard page uses this token to read the source Release, write the approved queue, and dispatch the workflow. Enter it directly in the dashboard page. It is stored in the browser only if the remember option is selected; otherwise it stays in session storage.
 
