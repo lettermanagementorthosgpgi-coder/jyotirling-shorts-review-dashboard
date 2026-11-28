@@ -1,29 +1,31 @@
 # Website page hand-off
 
-The dashboard frontend is prepared as three files in this repository:
+The dashboard frontend is a single self-contained HTML file:
 
 - `website/facebook-upload.html`
-- `website/facebook-upload.css`
-- `website/facebook-upload.js`
 
-## Upload to the GitHub Pages website
+Its CSS and JavaScript are embedded in the HTML. Upload only this file to the root of the GitHub Pages website repository `jyotirlingshivmath/jyotirlingshivmath.github.io`. Keep the filename unchanged.
 
-Upload all three files into the same directory at the root of `jyotirlingshivmath/jyotirlingshivmath.github.io`. Keep the filenames unchanged. The intended page URL is:
+The intended page URL is:
 
 `https://jyotirlingshivmath.in/facebook-upload.html`
 
-The existing YouTube upload page and its files should not be changed.
+Do not change the existing YouTube upload page or its files.
 
 ## Important: backend is not deployed yet
 
-Before the page can log in or load Friday Releases, a separate HTTPS backend must be deployed and configured. In `facebook-upload.js`, replace:
+Before the page can log in, connect a Page token, or load Friday Releases, a separate HTTPS backend must be deployed and configured. In `facebook-upload.html`, replace:
 
 `https://YOUR-BACKEND-DOMAIN`
 
-with the real backend origin once it exists. Do not use a GitHub token, Meta token, password, or other secret in this file.
+with the real backend origin once it exists.
 
-The backend host must set `FRONTEND_ORIGIN=https://jyotirlingshivmath.in`, secure session settings, and server-side secrets. The GitHub token belongs only in the backend secret manager and should have read-only access to the source repository.
+Do not put a GitHub token, Meta token, password, or other secret in this HTML file. The Facebook Page token is entered by the user in the dashboard and sent directly to the backend over HTTPS, where it is encrypted before storage.
+
+The backend host must set `FRONTEND_ORIGIN=https://jyotirlingshivmath.in`, secure session settings, GitHub read-only access, and server-side secrets. It must also mount durable persistent storage at `DATA_DIR` and retain the same `FACEBOOK_TOKEN_ENCRYPTION_KEY` across deployments.
 
 ## Current feature status
 
-The page currently supports secure login UI and Friday Release/package discovery through the backend API. ZIP import, video preview, caption editing, Facebook authorization, Reels upload, scheduling, and publishing are not yet implemented. No content is published by this page at this stage.
+The page currently supports dashboard login UI, Facebook Page token verification/save/disconnect through the backend, and Friday Release/package discovery. ZIP inspection reports contents only; it does not extract or import files.
+
+ZIP import, video preview, caption editing, Facebook Reels upload, scheduling, and publishing are not yet implemented. No content is published by this page.
