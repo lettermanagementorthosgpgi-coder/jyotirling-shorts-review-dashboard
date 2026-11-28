@@ -40,11 +40,16 @@ def request_json(url, method="GET", data=None, headers=None, timeout=180):
         raise RuntimeError(f"HTTP {exc.code}: {detail}") from exc
 
 def gh(path, method="GET", data=None, accept="application/vnd.github+json"):
-    return request_json(API + path, method, data, {
-        "Authorization": "Bearer " + GH_TOKEN,
-        "Accept": accept,
-        "X-GitHub-Api-Version": "2022-11-28",
-    })
+    try:
+        return request_json(API + path, method, data, {
+            "Authorization": "Bearer " + GH_TOKEN,
+            "Accept": accept,
+            "X-GitHub-Api-Version": "2022-11-28",
+        })
+    except RuntimeError as exc:
+        if "HTTP 404:" in str(exc) and method == "GET":
+            return None
+        raise
 
 def load_queue():
     path = f"/repos/{REPO}/contents/{QUEUE_PATH}"
