@@ -1,3 +1,17 @@
 {
-  "queue": []
+  "queue": [
+    {
+      "source_key": "Friday:803447624",
+      "release_tag": "Friday",
+      "asset_id": 803447624,
+      "asset_name": "short_04_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "now",
+      "scheduled_at": null,
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-11-28T12:01:00.584Z"
+    }
+  ]
 }
