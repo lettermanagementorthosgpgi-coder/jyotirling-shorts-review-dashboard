@@ -208,6 +208,26 @@ def main():
 
     for item in pending:
         if item.get("publish_mode", "scheduled") == "now":
+            # Do not unexpectedly publish old "publish now" entries after an outage.
+            try:
+                created = datetime.fromisoformat(str(item["created_at"]).replace("Z", "+00:00"))
+                if created.tzinfo is None:
+                    raise ValueError("created_at must include a timezone.")
+                created = created.astimezone(timezone.utc)
+            except Exception as exc:
+                item["status"] = "error"
+                item["error"] = "Invalid created_at value: " + str(exc)[:500]
+                item["processed_at"] = datetime.now(timezone.utc).isoformat()
+                print("FACEBOOK REEL SKIPPED", item.get("asset_name"), item["error"])
+                queue_changed = True
+                continue
+            if now - created > timedelta(minutes=30):
+                item["status"] = "error"
+                item["error"] = "Immediate queue item is older than 30 minutes; skipped to prevent an unexpected late publication."
+                item["processed_at"] = datetime.now(timezone.utc).isoformat()
+                print("FACEBOOK REEL SKIPPED", item.get("asset_name"), item["error"])
+                queue_changed = True
+                continue
             immediate_items.append(item)
             continue
 
