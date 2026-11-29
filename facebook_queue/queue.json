@@ -30,6 +30,18 @@
       "started_at": "2026-11-29T04:01:29.828001+00:00",
       "error": "Meta Graph API HTTP 403: {\"error\":{\"message\":\"(#200) Subject does not have permission to post videos on this target\",\"type\":\"OAuthException\",\"code\":200,\"fbtrace_id\":\"AiF5TskLG6CLxntb9G_SES-\"}}",
       "processed_at": "2026-11-29T04:01:32.633693+00:00"
+    },
+    {
+      "source_key": "Friday:803439425:facebook-test:2026-11-29T04:38:01.500Z",
+      "release_tag": "Friday",
+      "asset_id": 803439425,
+      "asset_name": "short_01_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "now",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-11-29T04:38:01.500Z"
     }
   ]
 }
