@@ -2,6 +2,7 @@ import base64
 import io
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -115,6 +116,43 @@ def download_package(item):
             raise RuntimeError("MP4 is empty or exceeds the configured size limit.")
         return video, metadata
 
+def build_facebook_description(item, metadata):
+    # Keep the Hindi caption intact and append separately stored hashtags.
+    description = str(item.get("description") or metadata.get("description") or "").strip()
+    raw_hashtags = (
+        metadata.get("hashtags")
+        or metadata.get("hash_tags")
+        or metadata.get("hashtag")
+        or item.get("hashtags")
+        or []
+    )
+    if isinstance(raw_hashtags, str):
+        hashtag_values = re.findall(r"#[^\s,;]+|[^,;\n]+", raw_hashtags)
+    elif isinstance(raw_hashtags, (list, tuple)):
+        hashtag_values = raw_hashtags
+    else:
+        hashtag_values = []
+
+    existing = {x.casefold() for x in re.findall(r"#[^\s#]+", description)}
+    additions = []
+    for value in hashtag_values:
+        value = str(value).strip().strip(",;")
+        if not value:
+            continue
+        if not value.startswith("#"):
+            value = "#" + re.sub(r"\s+", "", value)
+        else:
+            value = "#" + re.sub(r"\s+", "", value[1:])
+        value = value.rstrip(".,!?;:")
+        if len(value) > 1 and value.casefold() not in existing:
+            additions.append(value)
+            existing.add(value.casefold())
+
+    if additions:
+        description = (description + "\n\n" if description else "") + " ".join(additions)
+    return description[:5000]
+
+
 def graph_post(path, params=None, binary=None, headers=None, timeout=600):
     url = f"https://graph.facebook.com/{GRAPH_VERSION}/{path}"
     if params:
@@ -134,7 +172,7 @@ def graph_post(path, params=None, binary=None, headers=None, timeout=600):
 def publish_reel(item):
     video, metadata = download_package(item)
     title = str(item.get("title") or metadata.get("title") or "Jyotirling Shivmath")[:100]
-    description = str(item.get("description") or metadata.get("description") or "")[:5000]
+    description = build_facebook_description(item, metadata)
     mode = item.get("publish_mode", "scheduled")
     if mode == "now":
         video_state = "PUBLISHED"
