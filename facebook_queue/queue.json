@@ -50,14 +50,14 @@
       "message": "Meta confirmed the Reel submission."
     },
     {
-      "source_key": "Friday:803444790:scheduled:2026-11-29T06:17:00.000Z",
+      "source_key": "Friday:803444790:scheduled:2026-11-29T06:45:00.000Z",
       "release_tag": "Friday",
       "asset_id": 803444790,
       "asset_name": "short_03_package.zip",
       "title": "",
       "description": "",
       "publish_mode": "scheduled",
-      "scheduled_at": "2026-11-29T06:17:00.000Z",
+      "scheduled_at": "2026-11-29T06:45:00.000Z",
       "approved": true,
       "status": "pending",
       "created_at": "2026-11-29T06:01:55.986Z"
