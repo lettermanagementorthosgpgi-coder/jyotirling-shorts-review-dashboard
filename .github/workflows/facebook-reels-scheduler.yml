@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+  # Start immediately when the uploader adds or changes the Facebook queue.
+  # The bot's own queue-status commits are excluded below to prevent loops.
+  push:
+    paths:
+      - "facebook_queue/queue.json"
 permissions:
   contents: write
 concurrency:
@@ -10,6 +15,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish-approved-reels:
+    # YouTube-style GitHub Actions runner; skip only the bot's own queue-write event.
+    if: github.event_name != 'push' || github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
