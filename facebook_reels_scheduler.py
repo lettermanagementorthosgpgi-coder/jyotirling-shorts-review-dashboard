@@ -24,7 +24,11 @@ def request_json(url, method="GET", data=None, headers=None, timeout=180):
     h = {"User-Agent": "Jyotirling-Facebook-Reels-Scheduler", "Accept": "application/vnd.github+json"}
     if headers:
         h.update(headers)
-    body = urllib.parse.urlencode(data).encode() if isinstance(data, dict) else (json.dumps(data).encode() if data is not None else None)
+    # GitHub Contents API requires a JSON request body. Do not form-encode
+    # dictionaries: that produces HTTP 400 "Problems parsing JSON".
+    body = json.dumps(data, ensure_ascii=False).encode("utf-8") if data is not None else None
+    if body is not None:
+        h.setdefault("Content-Type", "application/json; charset=utf-8")
     req = urllib.request.Request(url, data=body, method=method, headers=h)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as response:
