@@ -25,8 +25,9 @@
       "description": "",
       "publish_mode": "now",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-11-29T03:55:00Z"
+      "status": "uploading",
+      "created_at": "2026-11-29T03:55:00Z",
+      "started_at": "2026-11-29T04:01:29.828001+00:00"
     }
   ]
 }
