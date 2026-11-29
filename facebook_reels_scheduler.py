@@ -187,13 +187,70 @@ def publish_reel(item):
 def main():
     if not PAGE_TOKEN or not PAGE_ID:
         raise RuntimeError("Missing FACEBOOK_PAGE_ACCESS_TOKEN or FACEBOOK_PAGE_ID GitHub Secret.")
+
     obj, _ = load_queue()
     entries = obj.setdefault("queue", [])
     pending = [x for x in entries if x.get("status") == "pending" and x.get("approved") is True]
     if not pending:
         print("No approved Facebook items pending.")
         return
-    ordered = sorted(pending, key=lambda x: str(x.get("scheduled_at") or x.get("created_at") or ""))
+
+    # Separate scheduled Reels from immediate posts. Scheduled posts must be
+    # submitted to Meta before immediate posts so a backlog cannot make them late.
+    now = datetime.now(timezone.utc)
+    scheduled_items = []
+    immediate_items = []
+    queue_changed = False
+
+    for item in pending:
+        if item.get("publish_mode", "scheduled") == "now":
+            immediate_items.append(item)
+            continue
+
+        try:
+            scheduled = datetime.fromisoformat(str(item["scheduled_at"]).replace("Z", "+00:00"))
+            if scheduled.tzinfo is None:
+                raise ValueError("scheduled_at must include a timezone.")
+            scheduled = scheduled.astimezone(timezone.utc)
+        except Exception as exc:
+            item["status"] = "error"
+            item["error"] = "Invalid scheduled_at value: " + str(exc)[:500]
+            item["processed_at"] = datetime.now(timezone.utc).isoformat()
+            print("FACEBOOK REEL ERROR", item.get("asset_name"), item["error"])
+            queue_changed = True
+            continue
+
+        # Meta requires at least 10 minutes' lead time for scheduled publishing.
+        # Expired/too-close items are marked as errors, never silently published now.
+        if scheduled < now + timedelta(minutes=10):
+            item["status"] = "error"
+            item["error"] = (
+                "Scheduled time has passed or is less than 10 minutes away. "
+                "It was not published automatically; please add it again with a later time."
+            )
+            item["processed_at"] = datetime.now(timezone.utc).isoformat()
+            print("FACEBOOK REEL SKIPPED", item.get("asset_name"), item["error"])
+            queue_changed = True
+            continue
+
+        scheduled_items.append(item)
+
+    if queue_changed:
+        save_queue(obj)
+
+    # Earliest scheduled publication is submitted first; immediate posts follow.
+    ordered = sorted(
+        scheduled_items,
+        key=lambda x: str(x.get("scheduled_at") or "")
+    )
+    ordered.extend(
+        sorted(immediate_items, key=lambda x: str(x.get("created_at") or ""))
+    )
+
+    if not ordered:
+        print("No valid approved Facebook items remain pending.")
+        return
+
     for index, item in enumerate(ordered):
         item["status"] = "uploading"
         item["started_at"] = datetime.now(timezone.utc).isoformat()
@@ -214,6 +271,7 @@ def main():
         if index < len(ordered) - 1:
             print("Waiting 5 minutes before processing the next Facebook Reel.")
             time.sleep(300)
+
 
 if __name__ == "__main__":
     main()
