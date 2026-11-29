@@ -193,7 +193,8 @@ def main():
     if not pending:
         print("No approved Facebook items pending.")
         return
-    for item in sorted(pending, key=lambda x: str(x.get("scheduled_at", ""))):
+    ordered = sorted(pending, key=lambda x: str(x.get("scheduled_at") or x.get("created_at") or ""))
+    for index, item in enumerate(ordered):
         item["status"] = "uploading"
         item["started_at"] = datetime.now(timezone.utc).isoformat()
         save_queue(obj)
@@ -210,6 +211,9 @@ def main():
             item["processed_at"] = datetime.now(timezone.utc).isoformat()
             print("FACEBOOK REEL ERROR", item.get("asset_name"), item["error"])
         save_queue(obj)
+        if index < len(ordered) - 1:
+            print("Waiting 5 minutes before processing the next Facebook Reel.")
+            time.sleep(300)
 
 if __name__ == "__main__":
     main()
