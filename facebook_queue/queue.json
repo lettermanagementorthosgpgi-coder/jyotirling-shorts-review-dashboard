@@ -1,14 +1,14 @@
 {
   "queue": [
     {
-      "source_key": "Friday:803439425:scheduled:2026-11-29T03:20:00.000Z",
+      "source_key": "Friday:803439425:scheduled:2026-11-29T03:45:00.000Z",
       "release_tag": "Friday",
       "asset_id": 803439425,
       "asset_name": "short_01_package.zip",
       "title": "",
       "description": "",
       "publish_mode": "scheduled",
-      "scheduled_at": "2026-11-29T03:20:00.000Z",
+      "scheduled_at": "2026-11-29T03:45:00.000Z",
       "approved": true,
       "status": "pending",
       "created_at": "2026-11-29T03:04:07.665Z"
