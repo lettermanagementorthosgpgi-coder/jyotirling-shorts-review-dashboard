@@ -38,6 +38,19 @@
       "approved": true,
       "status": "pending",
       "created_at": "2026-11-29T02:18:55.628Z"
+    },
+    {
+      "source_key": "Friday:803439425:scheduled:2026-11-29T03:05:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 803439425,
+      "asset_name": "short_01_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-11-29T03:05:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-11-29T02:47:44.852Z"
     }
   ]
 }
