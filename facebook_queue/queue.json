@@ -544,9 +544,11 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-01T11:35:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "error",
       "created_at": "2026-12-01T07:37:57.081Z",
-      "started_at": "2026-12-01T07:54:03.907951+00:00"
+      "started_at": "2026-12-01T07:54:03.907951+00:00",
+      "error": "Meta Graph API HTTP 400: {\"error\":{\"message\":\"Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.\",\"type\":\"OAuthException\",\"code\":190,\"error_subcode\":460,\"fbtrace_id\":\"AYb1ieIBuUvqcTau64sScjE\"}}",
+      "processed_at": "2026-12-01T07:54:05.837891+00:00"
     },
     {
       "source_key": "Friday:816172389:scheduled:2026-12-01T12:36:00.000Z",
