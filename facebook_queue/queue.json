@@ -645,6 +645,19 @@
       "started_at": "2026-12-01T08:24:24.433098+00:00",
       "error": "Meta Graph API HTTP 400: {\"error\":{\"message\":\"Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.\",\"type\":\"OAuthException\",\"code\":190,\"error_subcode\":460,\"fbtrace_id\":\"A5F9H8qvcXNvBH32edva-9F\"}}",
       "processed_at": "2026-12-01T08:24:26.489125+00:00"
+    },
+    {
+      "source_key": "Friday:816159584:scheduled:2026-12-01T16:33:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 816159584,
+      "asset_name": "short_01_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-01T16:33:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-01T16:15:34.364Z"
     }
   ]
 }
