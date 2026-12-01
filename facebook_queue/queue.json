@@ -528,8 +528,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-01T10:35:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-01T07:37:57.081Z"
+      "status": "uploading",
+      "created_at": "2026-12-01T07:37:57.081Z",
+      "started_at": "2026-12-01T07:49:00.796354+00:00"
     },
     {
       "source_key": "Friday:816168412:scheduled:2026-12-01T11:35:00.000Z",
@@ -621,32 +622,6 @@
       "approved": true,
       "status": "pending",
       "created_at": "2026-12-01T07:37:57.081Z"
-    },
-    {
-      "source_key": "Friday:816159584:scheduled:2026-12-01T08:34:00.000Z",
-      "release_tag": "Friday",
-      "asset_id": 816159584,
-      "asset_name": "short_01_package.zip",
-      "title": "",
-      "description": "",
-      "publish_mode": "scheduled",
-      "scheduled_at": "2026-12-01T08:34:00.000Z",
-      "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-01T07:47:56.745Z"
-    },
-    {
-      "source_key": "Friday:816161890:scheduled:2026-12-01T09:35:00.000Z",
-      "release_tag": "Friday",
-      "asset_id": 816161890,
-      "asset_name": "short_02_package.zip",
-      "title": "",
-      "description": "",
-      "publish_mode": "scheduled",
-      "scheduled_at": "2026-12-01T09:35:00.000Z",
-      "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-01T07:47:56.745Z"
     }
   ]
 }
