@@ -990,9 +990,11 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-02T16:30:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "error",
       "created_at": "2026-12-02T06:57:51.452Z",
-      "started_at": "2026-12-02T07:43:56.133875+00:00"
+      "started_at": "2026-12-02T07:43:56.133875+00:00",
+      "error": "Meta Graph API HTTP 400: {\"error\":{\"message\":\"Error validating access token: Session has expired on Tuesday, 01-Dec-26 10:00:00 PST. The current time is Tuesday, 01-Dec-26 23:43:59 PST.\",\"type\":\"OAuthException\",\"code\":190,\"error_subcode\":463,\"fbtrace_id\":\"AjM8xbKyskOqRdRZXVj9wl0\"}}",
+      "processed_at": "2026-12-02T07:43:59.431786+00:00"
     }
   ]
 }
