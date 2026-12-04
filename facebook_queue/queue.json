@@ -1386,9 +1386,14 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-04T07:30:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "scheduled",
       "created_at": "2026-12-04T07:11:22.868Z",
-      "started_at": "2026-12-04T07:11:38.129023+00:00"
+      "started_at": "2026-12-04T07:11:38.129023+00:00",
+      "facebook_video_id": "1384598986952068",
+      "facebook_post_id": "1153523573991653",
+      "facebook_state": "SCHEDULED",
+      "processed_at": "2026-12-04T07:11:50.354738+00:00",
+      "message": "Meta confirmed the Reel submission."
     },
     {
       "source_key": "Friday:830797339:scheduled:2026-12-04T08:30:00.000Z",
