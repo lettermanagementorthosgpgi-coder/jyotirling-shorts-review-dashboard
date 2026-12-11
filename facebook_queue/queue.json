@@ -2382,6 +2382,71 @@
       "facebook_state": "SCHEDULED",
       "processed_at": "2026-12-10T09:11:55.923852+00:00",
       "message": "Meta confirmed the Reel submission."
+    },
+    {
+      "source_key": "Friday:863792508:scheduled:2026-12-11T16:30:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 863792508,
+      "asset_name": "short_01_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-11T16:30:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-11T07:17:31.175Z"
+    },
+    {
+      "source_key": "Friday:863817409:scheduled:2026-12-11T12:30:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 863817409,
+      "asset_name": "short_02_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-11T12:30:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-11T07:17:31.175Z"
+    },
+    {
+      "source_key": "Friday:863847136:scheduled:2026-12-11T13:30:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 863847136,
+      "asset_name": "short_03_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-11T13:30:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-11T07:17:31.175Z"
+    },
+    {
+      "source_key": "Friday:863872623:scheduled:2026-12-11T14:30:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 863872623,
+      "asset_name": "short_04_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-11T14:30:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-11T07:17:31.175Z"
+    },
+    {
+      "source_key": "Friday:863895615:scheduled:2026-12-11T15:30:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 863895615,
+      "asset_name": "short_05_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-11T15:30:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-11T07:17:31.175Z"
     }
   ]
 }
