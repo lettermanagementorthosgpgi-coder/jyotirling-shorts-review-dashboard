@@ -1,0 +1,38 @@
+name: Instagram Reels Scheduler
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "instagram_queue/queue.json"
+      - "instagram_reels_scheduler.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-reels-scheduler
+  cancel-in-progress: false
+
+jobs:
+  publish-approved-reels:
+    if: github.event_name != 'push' || github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Process approved Instagram Reels
+        env:
+          GH_TOKEN: \${{ github.token }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+          SOURCE_REPOSITORY: lettermanagementorthosgpgi/jyotirlingshivmathlive
+          SOURCE_REPOSITORY_TOKEN: \${{ secrets.SOURCE_REPOSITORY_TOKEN }}
+          INSTAGRAM_ACCESS_TOKEN: \${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_BUSINESS_ACCOUNT_ID: \${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
+          META_GRAPH_VERSION: v27.0
+        run: python instagram_reels_scheduler.py
