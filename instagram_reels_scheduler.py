@@ -175,124 +175,78 @@ def publish_reel(item):
     if not container_id or not upload_uri:
         raise RuntimeError("Instagram did not return a valid resumable upload container.")
 
-    # Transfer the MP4 in resumable 8 MiB chunks. A single 64 MiB request
-    # was rejected by Meta with ProcessingFailedError; offsets let us isolate
-    # the exact failing chunk and avoid one oversized request.
-    chunk_size = 8 * 1024 * 1024
-    upload_started = time.time()
-    upload_host = urllib.parse.urlparse(upload_uri).hostname or "unknown"
-    upload_path = urllib.parse.urlparse(upload_uri).path
+    # Instagram's documented rupload example sends the complete MP4
+    # in one POST with offset=0. Re-encode to a conservative, broadly
+    # compatible MP4 before upload; do not split the request into chunks.
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as temp_dir:
+        source_path = os.path.join(temp_dir, "source.mp4")
+        upload_path = os.path.join(temp_dir, "instagram_ready.mp4")
+        with open(source_path, "wb") as source_file:
+            source_file.write(video)
+        probe = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate",
+             "-of", "json", source_path],
+            capture_output=True, text=True, timeout=60
+        )
+        if probe.returncode != 0:
+            raise RuntimeError("Source MP4 failed ffprobe validation: " + probe.stderr[-1000:])
+        source_probe = json.loads(probe.stdout or "{}")
+        video_stream = next((x for x in source_probe.get("streams", []) if x.get("codec_type") == "video"), None)
+        if not video_stream:
+            raise RuntimeError("Source package contains no valid video stream.")
+        encode = subprocess.run(
+            ["ffmpeg", "-y", "-i", source_path, "-map", "0:v:0", "-map", "0:a:0?",
+             "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=30",
+             "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "baseline", "-level:v", "3.1",
+             "-pix_fmt", "yuv420p", "-crf", "24", "-maxrate", "2500k", "-bufsize", "5000k",
+             "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+             "-movflags", "+faststart", upload_path],
+            capture_output=True, text=True, timeout=900
+        )
+        if encode.returncode != 0 or not os.path.exists(upload_path):
+            raise RuntimeError("Instagram-compatible MP4 conversion failed: " + encode.stderr[-1500:])
+        with open(upload_path, "rb") as ready_file:
+            ready_video = ready_file.read()
     upload_diag = {
         "stage": "resumable_video_transfer",
         "container_id": container_id,
-        "video_bytes": len(video),
-        "video_sha256": hashlib.sha256(video).hexdigest(),
-        "upload_host": upload_host,
-        "upload_path": upload_path,
-        "chunk_size": chunk_size,
-        "chunks_total": (len(video) + chunk_size - 1) // chunk_size,
-        "chunks_uploaded": 0,
+        "source_video_bytes": len(video),
+        "source_video_sha256": hashlib.sha256(video).hexdigest(),
+        "upload_video_bytes": len(ready_video),
+        "upload_video_sha256": hashlib.sha256(ready_video).hexdigest(),
+        "source_probe": source_probe,
+        "upload_host": urllib.parse.urlparse(upload_uri).hostname or "unknown",
+        "upload_path": urllib.parse.urlparse(upload_uri).path,
+        "upload_method": "single_full_file_post",
+        "offset": 0,
     }
-    offset = 0
-    while offset < len(video):
-        chunk = video[offset:offset + chunk_size]
-        headers = {
-            "Authorization": "OAuth " + IG_TOKEN,
-            "offset": str(offset),
-            "file_size": str(len(video)),
-            "Content-Type": "application/octet-stream",
-        }
-        req = urllib.request.Request(upload_uri, data=chunk, method="POST", headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=600) as response:
-                raw_upload = response.read()
-                upload_diag["http_status"] = response.status
-                upload_diag["response_headers"] = {
-                    key: response.headers.get(key)
-                    for key in ("x-fb-trace-id", "x-fb-request-id", "x-fb-rev", "content-type", "date")
-                    if response.headers.get(key)
-                }
-                upload_result = json.loads(raw_upload.decode("utf-8")) if raw_upload else {}
-        except urllib.error.HTTPError as exc:
-            raw_error = exc.read().decode("utf-8", errors="replace")[:4000]
-            upload_diag.update({
-                "http_status": exc.code,
-                "failed_offset": offset,
-                "failed_chunk_bytes": len(chunk),
-                "chunks_uploaded": offset // chunk_size,
-                "elapsed_seconds": round(time.time() - upload_started, 2),
-                "response_headers": {
-                    key: exc.headers.get(key)
-                    for key in ("x-fb-trace-id", "x-fb-request-id", "x-fb-rev", "content-type", "date")
-                    if exc.headers.get(key)
-                },
-            })
-            try:
-                upload_diag["meta_error"] = json.loads(raw_error)
-            except Exception:
-                upload_diag["response_body"] = raw_error
-            # Ask Meta how many bytes it actually received before deciding
-            # whether a later retry can resume safely.
-            try:
-                upload_diag["container_status_after_failure"] = graph_get(container_id, {
-                    "fields": "id,status,status_code,video_status",
-                    "access_token": IG_TOKEN,
-                })
-            except Exception as status_exc:
-                upload_diag["container_status_check_error"] = type(status_exc).__name__ + ": " + str(status_exc)[:500]
-            raise InstagramUploadError(
-                "Instagram video transfer failed at byte offset " + str(offset) +
-                " (chunk " + str(len(chunk)) + " bytes), HTTP " + str(exc.code) + ": " + raw_error,
-                upload_diag,
-            ) from exc
-        except Exception as exc:
-            upload_diag.update({
-                "failed_offset": offset,
-                "failed_chunk_bytes": len(chunk),
-                "chunks_uploaded": offset // chunk_size,
-                "elapsed_seconds": round(time.time() - upload_started, 2),
-                "network_error": type(exc).__name__ + ": " + str(exc)[:500],
-            })
-            raise InstagramUploadError(
-                "Instagram video transfer failed at byte offset " + str(offset) +
-                ": " + type(exc).__name__ + ": " + str(exc)[:500],
-                upload_diag,
-            ) from exc
-        if upload_result.get("success") is False:
-            upload_diag.update({
-                "failed_offset": offset,
-                "failed_chunk_bytes": len(chunk),
-                "chunks_uploaded": offset // chunk_size,
-                "response": upload_result,
-                "elapsed_seconds": round(time.time() - upload_started, 2),
-            })
-            raise InstagramUploadError("Instagram rejected a resumable video chunk.", upload_diag)
-        upload_diag["chunks_uploaded"] = upload_diag["chunks_uploaded"] + 1
-        # Meta exposes the authoritative received-byte count in the
-        # container status. Use it for the next offset rather than assuming
-        # the previous request advanced by exactly the submitted chunk size.
-        try:
-            current_status = graph_get(container_id, {
-                "fields": "id,status,status_code,video_status",
-                "access_token": IG_TOKEN,
-            })
-            upload_diag["last_container_status"] = current_status
-            transferred = int(
-                ((current_status.get("video_status") or {}).get("uploading_phase") or {}).get("bytes_transferred", -1)
-            )
-        except Exception as status_exc:
-            upload_diag["failed_offset"] = offset
-            upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
-            upload_diag["status_check_error"] = type(status_exc).__name__ + ": " + str(status_exc)[:500]
-            raise InstagramUploadError("Could not verify Instagram's received-byte offset: " + str(status_exc)[:500], upload_diag) from status_exc
-        if transferred < 0 or transferred <= offset or transferred > offset + len(chunk):
-            upload_diag["failed_offset"] = offset
-            upload_diag["server_bytes_transferred"] = transferred
-            upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
-            raise InstagramUploadError("Instagram returned an unexpected received-byte offset: " + str(transferred), upload_diag)
-        offset = transferred
+    headers = {
+        "Authorization": "OAuth " + IG_TOKEN,
+        "offset": "0",
+        "file_size": str(len(ready_video)),
+        "Content-Type": "application/octet-stream",
+    }
+    req = urllib.request.Request(upload_uri, data=ready_video, method="POST", headers=headers)
+    upload_started = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=900) as response:
+            raw_upload = response.read()
+            upload_diag["http_status"] = response.status
+            upload_result = json.loads(raw_upload.decode("utf-8")) if raw_upload else {}
+            upload_diag["response"] = upload_result
+    except urllib.error.HTTPError as exc:
+        raw_error = exc.read().decode("utf-8", errors="replace")[:4000]
+        upload_diag.update({
+            "http_status": exc.code,
+            "elapsed_seconds": round(time.time() - upload_started, 2),
+            "response_body": raw_error,
+        })
+        raise InstagramUploadError("Instagram full-file upload failed, HTTP " + str(exc.code) + ": " + raw_error, upload_diag) from exc
     upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
-    upload_diag["response"] = {"success": True, "chunks_uploaded": upload_diag["chunks_uploaded"]}
+    if upload_result.get("success") is not True:
+        raise InstagramUploadError("Instagram did not confirm full-file upload: " + json.dumps(upload_result)[:1500], upload_diag)
 
     # Wait for Meta to finish processing the Reel container.
     deadline = time.time() + 15 * 60
