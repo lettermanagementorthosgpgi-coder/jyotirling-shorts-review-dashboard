@@ -234,6 +234,11 @@ def publish_reel(item):
         with urllib.request.urlopen(req, timeout=900) as response:
             raw_upload = response.read()
             upload_diag["http_status"] = response.status
+            upload_diag["response_headers"] = {
+                key: response.headers.get(key) for key in
+                ("x-fb-request-id", "x-fb-trace-id", "x-fb-rev", "x-fb-debug")
+                if response.headers.get(key)
+            }
             upload_result = json.loads(raw_upload.decode("utf-8")) if raw_upload else {}
             upload_diag["response"] = upload_result
     except urllib.error.HTTPError as exc:
@@ -242,7 +247,21 @@ def publish_reel(item):
             "http_status": exc.code,
             "elapsed_seconds": round(time.time() - upload_started, 2),
             "response_body": raw_error,
+            "response_headers": {
+                key: exc.headers.get(key) for key in
+                ("x-fb-request-id", "x-fb-trace-id", "x-fb-rev", "x-fb-debug")
+                if exc.headers.get(key)
+            },
         })
+        # Capture Meta's container-side state immediately after a failed transfer.
+        # This helps distinguish a rejected binary upload from a later processing failure.
+        try:
+            upload_diag["container_status_after_failure"] = graph_get(container_id, {
+                "fields": "id,status,status_code,video_status",
+                "access_token": IG_TOKEN,
+            })
+        except Exception as status_exc:
+            upload_diag["container_status_lookup_error"] = str(status_exc)[:1000]
         raise InstagramUploadError("Instagram full-file upload failed, HTTP " + str(exc.code) + ": " + raw_error, upload_diag) from exc
     upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
     if upload_result.get("success") is not True:
