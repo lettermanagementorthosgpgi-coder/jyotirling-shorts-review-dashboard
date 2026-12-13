@@ -1,3 +1,18 @@
 {
-  "queue": []
+  "queue": [
+    {
+      "source_key": "Friday:873772469:scheduled:2026-12-13T09:45:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 873772469,
+      "asset_name": "short_09_package.zip",
+      "title": "",
+      "description": "",
+      "hashtags": [],
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-13T09:45:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-13T09:27:31.240Z"
+    }
+  ]
 }
