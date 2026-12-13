@@ -9,39 +9,10 @@
       "description": "",
       "hashtags": [],
       "publish_mode": "now",
-      "scheduled_at": "2026-12-13T09:59:01.687Z",
+      "scheduled_at": "2026-12-13T10:01:00.000Z",
       "approved": true,
-      "status": "error",
-      "created_at": "2026-12-13T09:59:01.687Z",
-      "started_at": "2026-12-13T09:59:11.588146+00:00",
-      "error": "Instagram video transfer failed at byte offset 58720256 (chunk 5912570 bytes), HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
-      "upload_diagnostics": {
-        "stage": "resumable_video_transfer",
-        "container_id": "18029869469925878",
-        "video_bytes": 64632826,
-        "video_sha256": "fb0a44d45b6ddf93197f99fa13ae6e0295956f5311ec00629c6488ee1a33b16d",
-        "upload_host": "rupload.facebook.com",
-        "upload_path": "/ig-api-upload/v27.0/18029869469925878",
-        "chunk_size": 8388608,
-        "chunks_total": 8,
-        "chunks_uploaded": 7,
-        "http_status": 400,
-        "response_headers": {
-          "content-type": "application/json",
-          "date": "Sun, 13 Dec 2026 09:59:50 GMT"
-        },
-        "failed_offset": 58720256,
-        "failed_chunk_bytes": 5912570,
-        "elapsed_seconds": 35.18,
-        "meta_error": {
-          "debug_info": {
-            "retriable": false,
-            "type": "ProcessingFailedError",
-            "message": "Request processing failed"
-          }
-        }
-      },
-      "processed_at": "2026-12-13T09:59:50.980079+00:00"
+      "status": "pending",
+      "created_at": "2026-12-13T10:01:00.000Z"
     }
   ]
 }
