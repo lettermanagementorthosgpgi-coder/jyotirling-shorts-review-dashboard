@@ -1,5 +1,6 @@
 import base64
 import io
+import hashlib
 import json
 import os
 import re
@@ -149,6 +150,11 @@ def graph_get(path, params):
 def graph_post(path, params):
     return request_json(graph_url(path, params), method="POST", timeout=600)
 
+class InstagramUploadError(RuntimeError):
+    def __init__(self, message, diagnostics):
+        super().__init__(message)
+        self.diagnostics = diagnostics
+
 def publish_reel(item):
     video, metadata = download_package(item)
     caption = build_caption(item, metadata)
@@ -175,14 +181,58 @@ def publish_reel(item):
         "file_size": str(len(video)),
         "Content-Type": "application/octet-stream",
     }
+    # Keep upload diagnostics useful while never recording access tokens or query strings.
+    upload_started = time.time()
+    upload_host = urllib.parse.urlparse(upload_uri).hostname or "unknown"
+    upload_path = urllib.parse.urlparse(upload_uri).path
+    upload_diag = {
+        "stage": "resumable_video_transfer",
+        "container_id": container_id,
+        "video_bytes": len(video),
+        "video_sha256": hashlib.sha256(video).hexdigest(),
+        "upload_host": upload_host,
+        "upload_path": upload_path,
+    }
     req = urllib.request.Request(upload_uri, data=video, method="POST", headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=600) as response:
-            upload_result = json.loads(response.read().decode("utf-8"))
+            raw_upload = response.read()
+            upload_diag["http_status"] = response.status
+            upload_diag["response_headers"] = {
+                key: response.headers.get(key)
+                for key in ("x-fb-trace-id", "x-fb-request-id", "x-fb-rev", "content-type", "date")
+                if response.headers.get(key)
+            }
+            upload_result = json.loads(raw_upload.decode("utf-8")) if raw_upload else {}
     except urllib.error.HTTPError as exc:
-        raise RuntimeError("Instagram video transfer failed: " + exc.read().decode("utf-8", errors="replace")[:1200]) from exc
+        raw_error = exc.read().decode("utf-8", errors="replace")[:4000]
+        upload_diag["http_status"] = exc.code
+        upload_diag["response_headers"] = {
+            key: exc.headers.get(key)
+            for key in ("x-fb-trace-id", "x-fb-request-id", "x-fb-rev", "content-type", "date")
+            if exc.headers.get(key)
+        }
+        try:
+            parsed_error = json.loads(raw_error)
+            upload_diag["meta_error"] = parsed_error
+        except Exception:
+            upload_diag["response_body"] = raw_error
+        upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
+        raise InstagramUploadError(
+            "Instagram video transfer failed: HTTP " + str(exc.code) + ": " + raw_error,
+            upload_diag,
+        ) from exc
+    except Exception as exc:
+        upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
+        upload_diag["network_error"] = type(exc).__name__ + ": " + str(exc)[:500]
+        raise InstagramUploadError(
+            "Instagram video transfer failed at network layer: " + type(exc).__name__ + ": " + str(exc)[:500],
+            upload_diag,
+        ) from exc
+    upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
+    upload_diag["response"] = upload_result
     if upload_result.get("success") is False:
-        raise RuntimeError("Instagram rejected the uploaded video binary.")
+        raise InstagramUploadError("Instagram rejected the uploaded video binary.", upload_diag)
 
     # Wait for Meta to finish processing the Reel container.
     deadline = time.time() + 15 * 60
@@ -279,6 +329,9 @@ def main():
         except Exception as exc:
             item["status"] = "error"
             item["error"] = str(exc)[:1800]
+            if isinstance(exc, InstagramUploadError):
+                item["upload_diagnostics"] = exc.diagnostics
+                print("INSTAGRAM UPLOAD DIAGNOSTICS", json.dumps(exc.diagnostics, ensure_ascii=False)[:5000])
             item["processed_at"] = datetime.now(timezone.utc).isoformat()
             print("INSTAGRAM REEL ERROR", item.get("asset_name"), item["error"])
         save_queue(obj)
