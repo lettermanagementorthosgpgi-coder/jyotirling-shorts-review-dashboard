@@ -7,7 +7,6 @@ on:
   push:
     paths:
       - "instagram_queue/queue.json"
-      - "instagram_reels_scheduler.py"
 
 permissions:
   contents: write
