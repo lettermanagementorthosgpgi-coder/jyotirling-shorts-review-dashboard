@@ -172,6 +172,13 @@ def publish_reel(item):
         f"https://rupload.facebook.com/ig-api-upload/{container_id}"
         if container_id else ""
     )
+    print("INSTAGRAM CONTAINER RESPONSE", json.dumps({
+        "response_keys": sorted(container.keys()),
+        "container_id_present": bool(container_id),
+        "uri_returned_by_meta": bool(container.get("uri")),
+        "upload_host": urllib.parse.urlparse(upload_uri).hostname or None,
+        "upload_path": urllib.parse.urlparse(upload_uri).path or None,
+    }, ensure_ascii=False))
     if not container_id or not upload_uri:
         raise RuntimeError("Instagram did not return a valid resumable upload container.")
 
@@ -268,7 +275,7 @@ def publish_reel(item):
         raise InstagramUploadError("Instagram did not confirm full-file upload: " + json.dumps(upload_result)[:1500], upload_diag)
 
     # Wait for Meta to finish processing the Reel container.
-    deadline = time.time() + 15 * 60
+    deadline = time.time() + 5 * 60
     last_status = {}
     while time.time() < deadline:
         last_status = graph_get(container_id, {
@@ -280,7 +287,7 @@ def publish_reel(item):
             break
         if code in ("ERROR", "EXPIRED"):
             raise RuntimeError("Instagram Reel processing failed: " + json.dumps(last_status)[:1000])
-        time.sleep(15)
+        time.sleep(60)
     else:
         raise RuntimeError("Instagram Reel processing timed out: " + json.dumps(last_status)[:1000])
 
@@ -299,10 +306,48 @@ def parse_time(value):
         raise ValueError("Timestamp must include a timezone.")
     return dt.astimezone(timezone.utc)
 
+def instagram_preflight():
+    """Read-only checks for the Instagram token and publishing account."""
+    report = {"required_permissions": {}, "account_check": "not_checked"}
+    try:
+        permission_data = graph_get("me/permissions", {"access_token": IG_TOKEN})
+        granted = {
+            str(entry.get("permission")): str(entry.get("status", "")).lower()
+            for entry in permission_data.get("data", [])
+        }
+        required = ("instagram_basic", "instagram_content_publish")
+        report["required_permissions"] = {
+            name: granted.get(name, "not_returned") for name in required
+        }
+        report["all_required_permissions_granted"] = all(
+            granted.get(name) == "granted" for name in required
+        )
+    except Exception as exc:
+        report["permissions_lookup_error"] = str(exc)[:800]
+
+    try:
+        account = graph_get(IG_ID, {
+            "fields": "id,username,account_type",
+            "access_token": IG_TOKEN,
+        })
+        report["account_check"] = {
+            "accessible": True,
+            "username": account.get("username"),
+            "account_type": account.get("account_type"),
+            "id_matches_configured_account": str(account.get("id", "")) == str(IG_ID),
+        }
+    except Exception as exc:
+        report["account_check"] = {"accessible": False, "error": str(exc)[:800]}
+
+    print("INSTAGRAM READ-ONLY PREFLIGHT", json.dumps(report, ensure_ascii=False))
+    return report
+
+
 def main():
     if not IG_TOKEN or not IG_ID:
         raise RuntimeError("Missing INSTAGRAM_ACCESS_TOKEN or INSTAGRAM_BUSINESS_ACCOUNT_ID GitHub Secret.")
 
+    instagram_preflight()
     obj = load_queue()
     entries = obj["queue"]
     now = datetime.now(timezone.utc)
