@@ -231,6 +231,15 @@ def publish_reel(item):
                 upload_diag["meta_error"] = json.loads(raw_error)
             except Exception:
                 upload_diag["response_body"] = raw_error
+            # Ask Meta how many bytes it actually received before deciding
+            # whether a later retry can resume safely.
+            try:
+                upload_diag["container_status_after_failure"] = graph_get(container_id, {
+                    "fields": "id,status,status_code,video_status",
+                    "access_token": IG_TOKEN,
+                })
+            except Exception as status_exc:
+                upload_diag["container_status_check_error"] = type(status_exc).__name__ + ": " + str(status_exc)[:500]
             raise InstagramUploadError(
                 "Instagram video transfer failed at byte offset " + str(offset) +
                 " (chunk " + str(len(chunk)) + " bytes), HTTP " + str(exc.code) + ": " + raw_error,
