@@ -267,8 +267,30 @@ def publish_reel(item):
                 "elapsed_seconds": round(time.time() - upload_started, 2),
             })
             raise InstagramUploadError("Instagram rejected a resumable video chunk.", upload_diag)
-        offset += len(chunk)
         upload_diag["chunks_uploaded"] = upload_diag["chunks_uploaded"] + 1
+        # Meta exposes the authoritative received-byte count in the
+        # container status. Use it for the next offset rather than assuming
+        # the previous request advanced by exactly the submitted chunk size.
+        try:
+            current_status = graph_get(container_id, {
+                "fields": "id,status,status_code,video_status",
+                "access_token": IG_TOKEN,
+            })
+            upload_diag["last_container_status"] = current_status
+            transferred = int(
+                ((current_status.get("video_status") or {}).get("uploading_phase") or {}).get("bytes_transferred", -1)
+            )
+        except Exception as status_exc:
+            upload_diag["failed_offset"] = offset
+            upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
+            upload_diag["status_check_error"] = type(status_exc).__name__ + ": " + str(status_exc)[:500]
+            raise InstagramUploadError("Could not verify Instagram's received-byte offset: " + str(status_exc)[:500], upload_diag) from status_exc
+        if transferred < 0 or transferred <= offset or transferred > offset + len(chunk):
+            upload_diag["failed_offset"] = offset
+            upload_diag["server_bytes_transferred"] = transferred
+            upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
+            raise InstagramUploadError("Instagram returned an unexpected received-byte offset: " + str(transferred), upload_diag)
+        offset = transferred
     upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
     upload_diag["response"] = {"success": True, "chunks_uploaded": upload_diag["chunks_uploaded"]}
 
