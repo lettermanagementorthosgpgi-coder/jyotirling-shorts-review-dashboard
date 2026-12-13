@@ -173,7 +173,7 @@ def publish_reel(item):
         "Authorization": "OAuth " + IG_TOKEN,
         "offset": "0",
         "file_size": str(len(video)),
-        "Content-Type": "video/mp4",
+        "Content-Type": "application/octet-stream",
     }
     req = urllib.request.Request(upload_uri, data=video, method="POST", headers=headers)
     try:
