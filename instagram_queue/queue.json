@@ -9,46 +9,10 @@
       "description": "",
       "hashtags": [],
       "publish_mode": "now",
-      "scheduled_at": "2026-12-13T10:01:00.000Z",
+      "scheduled_at": "2026-12-13T10:02:00.000Z",
       "approved": true,
-      "status": "error",
-      "created_at": "2026-12-13T10:01:00.000Z",
-      "started_at": "2026-12-13T10:01:27.698937+00:00",
-      "error": "Instagram returned an unexpected received-byte offset: 0",
-      "upload_diagnostics": {
-        "stage": "resumable_video_transfer",
-        "container_id": "18029869664925878",
-        "video_bytes": 64632826,
-        "video_sha256": "fb0a44d45b6ddf93197f99fa13ae6e0295956f5311ec00629c6488ee1a33b16d",
-        "upload_host": "rupload.facebook.com",
-        "upload_path": "/ig-api-upload/v27.0/18029869664925878",
-        "chunk_size": 8388608,
-        "chunks_total": 8,
-        "chunks_uploaded": 1,
-        "http_status": 206,
-        "response_headers": {
-          "content-type": "application/json",
-          "date": "Sun, 13 Dec 2026 10:01:32 GMT"
-        },
-        "last_container_status": {
-          "id": "18029869664925878",
-          "status": "In Progress: Media is still being processed.",
-          "status_code": "IN_PROGRESS",
-          "video_status": {
-            "uploading_phase": {
-              "status": "in_progress",
-              "bytes_transferred": 0
-            },
-            "processing_phase": {
-              "status": "not_started"
-            }
-          }
-        },
-        "failed_offset": 0,
-        "server_bytes_transferred": 0,
-        "elapsed_seconds": 1.63
-      },
-      "processed_at": "2026-12-13T10:01:32.616137+00:00"
+      "status": "pending",
+      "created_at": "2026-12-13T10:02:00.000Z"
     }
   ]
 }
