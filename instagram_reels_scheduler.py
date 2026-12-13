@@ -327,13 +327,12 @@ def instagram_preflight():
 
     try:
         account = graph_get(IG_ID, {
-            "fields": "id,username,account_type",
+            "fields": "id,username",
             "access_token": IG_TOKEN,
         })
         report["account_check"] = {
             "accessible": True,
             "username": account.get("username"),
-            "account_type": account.get("account_type"),
             "id_matches_configured_account": str(account.get("id", "")) == str(IG_ID),
         }
     except Exception as exc:
