@@ -311,9 +311,64 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-14T13:30:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "error",
       "created_at": "2026-12-14T07:39:34.941Z",
-      "started_at": "2026-12-14T13:30:44.948865+00:00"
+      "started_at": "2026-12-14T13:30:44.948865+00:00",
+      "error": "Instagram full-file upload failed, HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+      "upload_diagnostics": {
+        "stage": "resumable_video_transfer",
+        "container_id": "18030024371925878",
+        "source_video_bytes": 44768188,
+        "source_video_sha256": "c88afb87f0d565a0a2ff95b516cbea9822348c93e3576ece750357a42ff87670",
+        "upload_video_bytes": 8970893,
+        "upload_video_sha256": "2dcd92aa9b0d3b24c2018b9ad9d9c83c16372fd687304c52ec9ad7ff91272396",
+        "source_probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 720,
+              "height": 1280,
+              "pix_fmt": "yuv420p",
+              "r_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio",
+              "r_frame_rate": "0/0"
+            }
+          ],
+          "format": {
+            "duration": "84.100000",
+            "size": "44768188"
+          }
+        },
+        "upload_host": "rupload.facebook.com",
+        "upload_path": "/ig-api-upload/v27.0/18030024371925878",
+        "upload_method": "single_full_file_post",
+        "offset": 0,
+        "http_status": 400,
+        "elapsed_seconds": 33.49,
+        "response_body": "{\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+        "response_headers": {},
+        "container_status_after_failure": {
+          "id": "18030024371925878",
+          "status": "In Progress: Media is still being processed.",
+          "status_code": "IN_PROGRESS",
+          "video_status": {
+            "uploading_phase": {
+              "status": "complete",
+              "bytes_transferred": 8970893
+            },
+            "processing_phase": {
+              "status": "in_progress"
+            }
+          }
+        }
+      },
+      "processed_at": "2026-12-14T13:31:40.363393+00:00"
     },
     {
       "source_key": "Friday:878294389:scheduled:2026-12-14T14:30:00.000Z",
