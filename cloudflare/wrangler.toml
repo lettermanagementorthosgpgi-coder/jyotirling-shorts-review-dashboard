@@ -1,0 +1,6 @@
+name = "jyotirling-instagram-backup-trigger"
+main = "instagram-cron-worker.js"
+compatibility_date = "2026-12-14"
+
+[triggers]
+crons = ["*/5 * * * *"]
