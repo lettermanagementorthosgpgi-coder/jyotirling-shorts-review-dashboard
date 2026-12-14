@@ -1,7 +1,7 @@
 name: Instagram Reels Scheduler
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
   workflow_dispatch:
   # Start immediately when the uploader adds or changes the Instagram queue.
   # The bot's own queue-status commits are excluded below to prevent loops.
