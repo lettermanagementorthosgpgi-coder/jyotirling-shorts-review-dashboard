@@ -1,21 +1,18 @@
 name: Instagram Reels Scheduler
-
 on:
   schedule:
-    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
+  # Start immediately when the uploader adds or changes the Instagram queue.
+  # The bot's own queue-status commits are excluded below to prevent loops.
   push:
     paths:
       - "instagram_queue/queue.json"
-      - "instagram_reels_scheduler.py"
-
 permissions:
   contents: write
-
 concurrency:
   group: instagram-reels-scheduler
   cancel-in-progress: false
-
 jobs:
   publish-approved-reels:
     if: github.event_name != 'push' || github.actor != 'github-actions[bot]'
