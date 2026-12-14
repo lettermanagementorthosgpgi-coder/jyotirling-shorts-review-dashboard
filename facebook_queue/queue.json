@@ -3000,6 +3000,19 @@
       "approved": true,
       "status": "pending",
       "created_at": "2026-12-14T07:39:34.941Z"
+    },
+    {
+      "source_key": "20112026:770810401:scheduled:2026-12-14T12:24:00.000Z",
+      "release_tag": "20112026",
+      "asset_id": 770810401,
+      "asset_name": "short_01_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-14T12:24:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-14T11:29:18.936Z"
     }
   ]
 }
