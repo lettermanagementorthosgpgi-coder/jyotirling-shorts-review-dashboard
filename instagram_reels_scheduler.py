@@ -315,7 +315,7 @@ def instagram_preflight():
             str(entry.get("permission")): str(entry.get("status", "")).lower()
             for entry in permission_data.get("data", [])
         }
-        required = ("instagram_basic", "instagram_content_publish")
+        required = ("instagram_basic", "instagram_content_publish", "pages_read_engagement")
         report["required_permissions"] = {
             name: granted.get(name, "not_returned") for name in required
         }
