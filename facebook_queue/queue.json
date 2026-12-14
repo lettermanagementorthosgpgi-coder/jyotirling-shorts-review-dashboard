@@ -3017,8 +3017,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-14T12:24:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-14T11:29:18.936Z"
+      "status": "uploading",
+      "created_at": "2026-12-14T11:29:18.936Z",
+      "started_at": "2026-12-14T11:34:47.601189+00:00"
     }
   ]
 }
