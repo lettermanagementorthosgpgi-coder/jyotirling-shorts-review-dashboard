@@ -196,9 +196,13 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-14T10:55:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "published",
       "created_at": "2026-12-14T07:39:34.941Z",
-      "started_at": "2026-12-14T11:08:37.573849+00:00"
+      "started_at": "2026-12-14T11:08:37.573849+00:00",
+      "instagram_container_id": "18030010754925878",
+      "instagram_media_id": "18222675373361258",
+      "processed_at": "2026-12-14T11:09:27.018060+00:00",
+      "message": "Instagram confirmed Reel publishing."
     },
     {
       "source_key": "Friday:878241326:scheduled:2026-12-14T11:55:00.000Z",
