@@ -2804,6 +2804,32 @@
       "started_at": "2026-12-13T08:52:13.315802+00:00",
       "error": "Selected Short ZIP was not found in the source Release.",
       "processed_at": "2026-12-13T08:52:15.125653+00:00"
+    },
+    {
+      "source_key": "Friday:873772469:scheduled:2026-12-14T06:30:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 873772469,
+      "asset_name": "short_09_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-14T06:30:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-14T06:05:48.704Z"
+    },
+    {
+      "source_key": "Friday:873784434:scheduled:2026-12-14T08:05:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 873784434,
+      "asset_name": "short_10_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-14T08:05:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-14T06:05:48.704Z"
     }
   ]
 }
