@@ -602,9 +602,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-15T13:32:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2026-12-15T09:17:27.202Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2026-12-15T13:35:41.577256+00:00"
     },
     {
       "source_key": "Friday:884280514:scheduled:2026-12-15T14:32:00.000Z",
