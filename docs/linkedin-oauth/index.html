@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>LinkedIn one-time authorization callback</title>
+  <style>
+    body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 18px;color:#18212b}
+    code,textarea{font-family:ui-monospace,monospace} textarea{box-sizing:border-box;width:100%;min-height:82px;padding:10px}
+    button{padding:9px 14px;margin:8px 8px 8px 0;cursor:pointer}
+    .note{background:#f1f5f9;padding:12px;border-radius:8px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <h1>LinkedIn one-time authorization</h1>
+  <p>This page only displays the short-lived authorization code and state returned by LinkedIn. It does not receive or store your Client Secret or Access Token.</p>
+  <div id="error" role="alert"></div>
+  <section id="result" class="hidden">
+    <h2>Copy the complete callback URL</h2>
+    <p>Paste this URL into the local Python script when it asks for the callback URL.</p>
+    <textarea id="callback" readonly spellcheck="false"></textarea>
+    <button id="copy" type="button">Copy callback URL</button>
+    <p class="note">Treat this URL as sensitive. Do not send it to anyone or post it publicly. The authorization code is short-lived and can be used only once.</p>
+  </section>
+  <p id="waiting">Checking the LinkedIn callback…</p>
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const state = params.get("state");
+      const error = params.get("error");
+      const description = params.get("error_description");
+      // Remove query parameters from the visible address bar as soon as possible.
+      const cleanUrl = window.location.pathname + window.location.hash;
+      window.history.replaceState({}, document.title, cleanUrl);
+      const waiting = document.getElementById("waiting");
+      const errorBox = document.getElementById("error");
+      if (error) {
+        waiting.textContent = "";
+        errorBox.textContent = "LinkedIn authorization failed: " + error + (description ? " — " + description : "");
+        return;
+      }
+      if (!code || !state) {
+        waiting.textContent = "";
+        errorBox.textContent = "No authorization code and state were found. Start again using the local Python script.";
+        return;
+      }
+      const callbackUrl = "code=" + encodeURIComponent(code) + "&state=" + encodeURIComponent(state);
+      // The local script accepts this compact form as well as the full callback URL.
+      const field = document.getElementById("callback");
+      field.value = callbackUrl;
+      document.getElementById("result").classList.remove("hidden");
+      waiting.textContent = "Authorization code received. Copy it and return to the local Python script.";
+      document.getElementById("copy").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(callbackUrl); }
+        catch (_) { field.focus(); field.select(); document.execCommand("copy"); }
+      });
+    })();
+  </script>
+</body>
+</html>
