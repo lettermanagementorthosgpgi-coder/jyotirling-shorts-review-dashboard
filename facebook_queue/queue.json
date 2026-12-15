@@ -3204,6 +3204,19 @@
       "started_at": "2026-12-15T09:20:44.832595+00:00",
       "error": "Selected Short ZIP was not found in the source Release.",
       "processed_at": "2026-12-15T09:20:47.312297+00:00"
+    },
+    {
+      "source_key": "Friday:884228378:scheduled:2026-12-15T17:32:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 884228378,
+      "asset_name": "short_09_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-15T17:32:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-15T09:21:51.402Z"
     }
   ]
 }
