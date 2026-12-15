@@ -3131,6 +3131,19 @@
       "facebook_state": "SCHEDULED",
       "processed_at": "2026-12-15T09:16:55.130858+00:00",
       "message": "Meta confirmed the Reel submission."
+    },
+    {
+      "source_key": "Friday:884268218:scheduled:2026-12-15T13:32:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 884268218,
+      "asset_name": "short_05_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-15T13:32:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-15T09:17:27.202Z"
     }
   ]
 }
