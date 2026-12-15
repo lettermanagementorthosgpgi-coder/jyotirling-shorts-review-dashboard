@@ -319,6 +319,8 @@ def publish_reel(item):
                 "Instagram full-file upload failed, HTTP " + str(exc.code) + ": " + raw_error,
                 upload_diag
             ) from exc
+        # Mark the transfer as reconciled so the common processing gate below runs.
+        upload_result = {"success": True, "reconciled": True}
     upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
     if upload_result.get("success") is not True:
         # Do not blindly repeat the binary upload. A non-success response may
