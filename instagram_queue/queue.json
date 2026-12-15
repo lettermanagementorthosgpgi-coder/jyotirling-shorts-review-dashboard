@@ -306,9 +306,71 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-15T08:00:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "error",
       "created_at": "2026-12-14T07:39:34.941Z",
-      "started_at": "2026-12-15T08:00:50.813841+00:00"
+      "started_at": "2026-12-15T08:00:50.813841+00:00",
+      "error": "Instagram full-file upload failed, HTTP 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+      "upload_diagnostics": {
+        "stage": "resumable_video_transfer",
+        "container_id": "18030103979925878",
+        "source_video_bytes": 66524105,
+        "source_video_sha256": "7524975d3bf98c89740839968d21e497e7c8d5825ece57d43aabf120c6cc9440",
+        "upload_video_bytes": 13411158,
+        "upload_video_sha256": "314fd65d3bd630a31c804ce24533f75e1ebd74124b46143210b2bf53c9590c7c",
+        "source_probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 720,
+              "height": 1280,
+              "pix_fmt": "yuv420p",
+              "r_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio",
+              "r_frame_rate": "0/0"
+            }
+          ],
+          "format": {
+            "duration": "116.966667",
+            "size": "66524105"
+          }
+        },
+        "upload_host": "rupload.facebook.com",
+        "upload_path": "/ig-api-upload/v27.0/18030103979925878",
+        "upload_method": "single_full_file_post",
+        "offset": 0,
+        "http_status": 400,
+        "elapsed_seconds": 32.6,
+        "response_body": "{\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+        "response_headers": {},
+        "container_status_after_failure": {
+          "id": "18030103979925878",
+          "status": "In Progress: Media is still being processed.",
+          "status_code": "IN_PROGRESS",
+          "video_status": {
+            "uploading_phase": {
+              "status": "error",
+              "bytes_transferred": 0,
+              "source_file_size": 0,
+              "errors": [
+                {
+                  "code": 1363008,
+                  "message": "OIL Error[FILE_NOT_FOUND: 6]: File not found.Caused by exception: facebook_crude_OILException"
+                }
+              ]
+            },
+            "processing_phase": {
+              "status": "error"
+            }
+          }
+        }
+      },
+      "processed_at": "2026-12-15T08:01:37.168532+00:00"
     },
     {
       "source_key": "20112026:770810401:scheduled:2026-12-14T12:24:00.000Z",
