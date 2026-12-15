@@ -1,0 +1,3 @@
+# Local OAuth state and credentials — never commit
+.oauth_pending.json
+linkedin_token.json
