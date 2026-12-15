@@ -1,0 +1,8 @@
+name = "jyotirling-linkedin-oauth"
+main = "src/index.js"
+compatibility_date = "2026-12-15"
+
+# Create a NEW KV namespace for this Worker. Do not reuse Blog Studio storage.
+[[kv_namespaces]]
+binding = "LINKEDIN_KV"
+id = "REPLACE_WITH_NEW_KV_NAMESPACE_ID"
