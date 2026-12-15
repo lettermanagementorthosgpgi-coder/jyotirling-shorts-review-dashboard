@@ -155,6 +155,35 @@ class InstagramUploadError(RuntimeError):
         super().__init__(message)
         self.diagnostics = diagnostics
 
+
+def container_upload_progress(status):
+    """Return bytes transferred from Meta's container status, if reported."""
+    video_status = status.get("video_status") or {}
+    phase = video_status.get("uploading_phase") or {}
+    value = phase.get("bytes_transferred")
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def wait_for_reel_processing(container_id, timeout_seconds=600, poll_seconds=30):
+    """Poll Meta until the container is ready; never publish an unfinished Reel."""
+    deadline = time.time() + timeout_seconds
+    last_status = {}
+    while time.time() < deadline:
+        last_status = graph_get(container_id, {
+            "fields": "id,status,status_code,video_status",
+            "access_token": IG_TOKEN,
+        })
+        code = str(last_status.get("status_code") or last_status.get("status") or "").upper()
+        if code == "FINISHED":
+            return last_status
+        if code in ("ERROR", "EXPIRED"):
+            raise RuntimeError("Instagram Reel processing failed: " + json.dumps(last_status)[:1500])
+        time.sleep(poll_seconds)
+    raise RuntimeError("Instagram Reel processing timed out: " + json.dumps(last_status)[:1500])
+
 def publish_reel(item):
     video, metadata = download_package(item)
     caption = build_caption(item, metadata)
@@ -260,36 +289,72 @@ def publish_reel(item):
                 if exc.headers.get(key)
             },
         })
-        # Capture Meta's container-side state immediately after a failed transfer.
-        # This helps distinguish a rejected binary upload from a later processing failure.
+        # A transfer timeout can be ambiguous: Meta may have received the complete
+        # file and still be processing it. Reconcile container state before failing.
         try:
-            upload_diag["container_status_after_failure"] = graph_get(container_id, {
+            status_after_failure = graph_get(container_id, {
                 "fields": "id,status,status_code,video_status",
                 "access_token": IG_TOKEN,
             })
+            upload_diag["container_status_after_failure"] = status_after_failure
+            transferred = container_upload_progress(status_after_failure)
+            upload_diag["bytes_transferred_reported"] = transferred
+            code = str(status_after_failure.get("status_code") or status_after_failure.get("status") or "").upper()
+            if code == "FINISHED":
+                upload_diag["upload_reconciled"] = "container_already_finished"
+            elif transferred is not None and transferred >= len(ready_video) and code not in ("ERROR", "EXPIRED"):
+                upload_diag["upload_reconciled"] = "full_file_received_processing_continues"
+                print("Instagram received the full Reel despite the upload HTTP error; checking processing state.")
+                wait_for_reel_processing(container_id)
+            else:
+                raise InstagramUploadError(
+                    "Instagram full-file upload failed, HTTP " + str(exc.code) + ": " + raw_error,
+                    upload_diag
+                ) from exc
+        except InstagramUploadError:
+            raise
         except Exception as status_exc:
             upload_diag["container_status_lookup_error"] = str(status_exc)[:1000]
-        raise InstagramUploadError("Instagram full-file upload failed, HTTP " + str(exc.code) + ": " + raw_error, upload_diag) from exc
+            raise InstagramUploadError(
+                "Instagram full-file upload failed, HTTP " + str(exc.code) + ": " + raw_error,
+                upload_diag
+            ) from exc
+        # Mark the transfer as reconciled so the common processing gate below runs.
+        upload_result = {"success": True, "reconciled": True}
     upload_diag["elapsed_seconds"] = round(time.time() - upload_started, 2)
     if upload_result.get("success") is not True:
-        raise InstagramUploadError("Instagram did not confirm full-file upload: " + json.dumps(upload_result)[:1500], upload_diag)
+        # Do not blindly repeat the binary upload. A non-success response may
+        # still follow a completed transfer; reconcile only if Meta reports all bytes.
+        try:
+            status_after_response = graph_get(container_id, {
+                "fields": "id,status,status_code,video_status",
+                "access_token": IG_TOKEN,
+            })
+            upload_diag["container_status_after_non_success"] = status_after_response
+            transferred = container_upload_progress(status_after_response)
+            code = str(status_after_response.get("status_code") or status_after_response.get("status") or "").upper()
+            if code != "FINISHED" and not (
+                transferred is not None and transferred >= len(ready_video) and code not in ("ERROR", "EXPIRED")
+            ):
+                raise InstagramUploadError(
+                    "Instagram did not confirm full-file upload: " + json.dumps(upload_result)[:1500],
+                    upload_diag
+                )
+            if code != "FINISHED":
+                wait_for_reel_processing(container_id)
+        except InstagramUploadError:
+            raise
+        except Exception as status_exc:
+            upload_diag["container_status_lookup_error"] = str(status_exc)[:1000]
+            raise InstagramUploadError(
+                "Instagram did not confirm full-file upload: " + json.dumps(upload_result)[:1500],
+                upload_diag
+            )
 
-    # Wait for Meta to finish processing the Reel container.
-    deadline = time.time() + 5 * 60
-    last_status = {}
-    while time.time() < deadline:
-        last_status = graph_get(container_id, {
-            "fields": "status_code,status",
-            "access_token": IG_TOKEN,
-        })
-        code = str(last_status.get("status_code", "")).upper()
-        if code == "FINISHED":
-            break
-        if code in ("ERROR", "EXPIRED"):
-            raise RuntimeError("Instagram Reel processing failed: " + json.dumps(last_status)[:1000])
-        time.sleep(60)
-    else:
-        raise RuntimeError("Instagram Reel processing timed out: " + json.dumps(last_status)[:1000])
+    # Only publish after Meta explicitly reports FINISHED. A complete byte transfer
+    # is not itself proof that the Reel has finished processing.
+    final_status = wait_for_reel_processing(container_id)
+    upload_diag["final_container_status"] = final_status
 
     published = graph_post(f"{IG_ID}/media_publish", {
         "creation_id": container_id,
