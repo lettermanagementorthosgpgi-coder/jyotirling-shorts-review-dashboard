@@ -587,6 +587,20 @@
       "status": "pending",
       "created_at": "2026-12-15T09:21:51.402Z",
       "hashtags": []
+    },
+    {
+      "source_key": "Friday:884316187:scheduled:2026-12-15T17:30:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 884316187,
+      "asset_name": "short_10_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-15T17:30:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-15T10:26:44.118Z",
+      "hashtags": []
     }
   ]
 }
