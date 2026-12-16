@@ -1,0 +1,88 @@
+name: LinkedIn approved public text post test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-approved-test-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the approved text post to the authenticated member profile
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${LINKEDIN_ACCESS_TOKEN:-}" ]]; then
+            echo "Missing LINKEDIN_ACCESS_TOKEN secret."
+            exit 1
+          fi
+
+          echo "::add-mask::${LINKEDIN_ACCESS_TOKEN}"
+
+          # Resolve the authenticated member's OIDC subject.
+          USERINFO="$(curl --silent --show-error --fail \
+            -H "Authorization: Bearer ${LINKEDIN_ACCESS_TOKEN}" \
+            -H "Accept: application/json" \
+            https://api.linkedin.com/v2/userinfo)"
+
+          MEMBER_SUB="$(printf '%s' "$USERINFO" | jq -r '.sub // empty')"
+          if [[ -z "$MEMBER_SUB" || "$MEMBER_SUB" == "null" ]]; then
+            echo "Could not resolve the authenticated LinkedIn member."
+            exit 1
+          fi
+
+          AUTHOR="urn:li:person:${MEMBER_SUB}"
+
+          # This exact text was approved by the account owner for PUBLIC publication.
+          POST_TEXT=$'नमस्कार!\n\nज्योतिर्लिंग शिवमठ की ओर से आप सभी का हार्दिक स्वागत एवं अभिनंदन।\n\nधर्म, अध्यात्म और भारतीय संस्कृति से जुड़े विचारों को आप तक पहुँचाने का हमारा प्रयास निरंतर जारी है।\n\nहर हर महादेव!'
+
+          jq -n \
+            --arg author "$AUTHOR" \
+            --arg commentary "$POST_TEXT" \
+            '{
+              author: $author,
+              commentary: $commentary,
+              visibility: "PUBLIC",
+              distribution: {
+                feedDistribution: "MAIN_FEED",
+                targetEntities: [],
+                thirdPartyDistributionChannels: []
+              },
+              lifecycleState: "PUBLISHED",
+              isReshareDisabledByAuthor: false
+            }' > post.json
+
+          HTTP_CODE="$(curl --silent --show-error \
+            --output response.json \
+            --dump-header response.headers \
+            --write-out '%{http_code}' \
+            --request POST 'https://api.linkedin.com/rest/posts' \
+            --header "Authorization: Bearer ${LINKEDIN_ACCESS_TOKEN}" \
+            --header 'X-Restli-Protocol-Version: 2.0.0' \
+            --header 'Linkedin-Version: 202606' \
+            --header 'Content-Type: application/json' \
+            --data-binary @post.json)"
+
+          echo "LinkedIn API HTTP status: $HTTP_CODE"
+
+          if [[ "$HTTP_CODE" != "201" ]]; then
+            ERROR_CODE="$(jq -r '.code // .status // "unknown"' response.json 2>/dev/null || echo unknown)"
+            echo "Post was not confirmed. LinkedIn error code: $ERROR_CODE"
+            exit 1
+          fi
+
+          POST_ID="$(awk 'BEGIN{IGNORECASE=1} /^x-restli-id:/ {sub(/^[^:]*:[[:space:]]*/, ""); gsub("\r", ""); print; exit}' response.headers)"
+          if [[ -z "$POST_ID" ]]; then
+            echo "LinkedIn returned HTTP 201 but no post ID header was found."
+            exit 1
+          fi
+
+          echo "LinkedIn public text post: SUCCESS"
+          echo "Post ID: $POST_ID"
+          echo "Visibility: PUBLIC"
+          echo "Post URL: https://www.linkedin.com/feed/update/$POST_ID/"
