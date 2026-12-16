@@ -1,0 +1,33 @@
+name: LinkedIn Shorts Queue Scheduler
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "linkedin_queue/queue.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linkedin-shorts-queue-scheduler
+  cancel-in-progress: false
+
+jobs:
+  publish-approved-shorts:
+    if: github.event_name != 'push' || github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Process approved LinkedIn videos
+        env:
+          GH_TOKEN: \${{ github.token }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+          LINKEDIN_ACCESS_TOKEN: \${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+        run: python linkedin_queue_scheduler.py
