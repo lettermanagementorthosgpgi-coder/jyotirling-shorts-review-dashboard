@@ -23,8 +23,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-16T07:22:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-16T06:38:31.676Z"
+      "status": "uploading",
+      "created_at": "2026-12-16T06:38:31.676Z",
+      "started_at": "2026-12-16T07:54:58.380698+00:00"
     },
     {
       "source_key": "Friday:884263355:scheduled:2026-12-16T08:10:00.000Z",
