@@ -51,21 +51,47 @@ def load_queue():
     return obj
 
 
+def queue_item_key(item):
+    return str(item.get("id") or item.get("source_key") or (
+        str(item.get("release_tag", "")) + ":" +
+        str(item.get("asset_id", "")) + ":" +
+        str(item.get("scheduled_at", item.get("created_at", "")))
+    ))
+
+
 def save_queue(obj):
-    # Refresh the SHA before every write, so concurrent browser additions are not overwritten.
+    # Merge against the latest remote queue so a browser addition made during
+    # publishing is preserved when the worker writes status for an older item.
     for attempt in range(4):
         current = request_json(queue_url())
+        latest_obj = json.loads(base64.b64decode(current["content"]).decode("utf-8"))
+        latest_items = latest_obj.get("queue")
+        if not isinstance(latest_items, list):
+            raise RuntimeError("Remote LinkedIn queue format is invalid; refusing to overwrite it.")
+        updates = {queue_item_key(item): item for item in obj["queue"]}
+        merged = []
+        seen = set()
+        for remote_item in latest_items:
+            key = queue_item_key(remote_item)
+            if key in updates:
+                merged.append({**remote_item, **updates[key]})
+                seen.add(key)
+            else:
+                merged.append(remote_item)
+        for key, item in updates.items():
+            if key not in seen:
+                merged.append(item)
         payload = {
             "message": "Update LinkedIn Shorts publishing queue",
             "content": base64.b64encode(
-                json.dumps(obj, ensure_ascii=False, indent=2).encode("utf-8")
+                json.dumps({"queue": merged}, ensure_ascii=False, indent=2).encode("utf-8")
             ).decode("ascii"),
             "branch": "main",
+            "sha": current["sha"],
         }
-        if current.get("sha"):
-            payload["sha"] = current["sha"]
         try:
             request_json(queue_url(), "PUT", payload)
+            obj["queue"] = merged
             return
         except RuntimeError as exc:
             if "HTTP 409" not in str(exc) or attempt == 3:
