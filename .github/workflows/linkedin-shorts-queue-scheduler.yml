@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Validate LinkedIn publisher and queue worker syntax
+        run: python -m py_compile linkedin_video_publisher.py linkedin_queue_scheduler.py
       - name: Process approved LinkedIn videos
         env:
           GH_TOKEN: \${{ github.token }}
