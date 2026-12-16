@@ -91,7 +91,19 @@ def save_queue(obj):
         }
         try:
             request_json(queue_url(), "PUT", payload)
-            obj["queue"] = merged
+            # Keep existing dict objects alive: due_items() holds references to them
+            # while the publisher runs, and their final status must be saved.
+            local_by_key = {queue_item_key(item): item for item in obj["queue"]}
+            final_queue = []
+            for merged_item in merged:
+                local_item = local_by_key.get(queue_item_key(merged_item))
+                if local_item is not None:
+                    local_item.clear()
+                    local_item.update(merged_item)
+                    final_queue.append(local_item)
+                else:
+                    final_queue.append(merged_item)
+            obj["queue"] = final_queue
             return
         except RuntimeError as exc:
             if "HTTP 409" not in str(exc) or attempt == 3:
