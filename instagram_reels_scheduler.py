@@ -257,8 +257,14 @@ def publish_reel(item):
     # compatible MP4 before upload; do not split the request into chunks.
     import subprocess
     import tempfile
-    with tempfile.TemporaryDirectory() as temp_dir:
-        source_path = os.path.join(temp_dir, "source.mp4")
+    import atexit
+    import shutil
+    # Keep the converted MP4 alive until the binary upload and processing
+    # checks finish. TemporaryDirectory's with-block previously deleted it
+    # before upload_local_video_file() could open the path.
+    temp_dir = tempfile.mkdtemp(prefix="instagram_reel_")
+    atexit.register(shutil.rmtree, temp_dir, ignore_errors=True)
+    source_path = os.path.join(temp_dir, "source.mp4")
         upload_path = os.path.join(temp_dir, "instagram_ready.mp4")
         with open(source_path, "wb") as source_file:
             source_file.write(video)
@@ -285,10 +291,10 @@ def publish_reel(item):
         if encode.returncode != 0 or not os.path.exists(upload_path):
             raise RuntimeError("Instagram-compatible MP4 conversion failed: " + encode.stderr[-1500:])
         ready_video_size = os.path.getsize(upload_path)
-        ready_video_hash = hashlib.sha256()
-        with open(upload_path, "rb") as ready_file:
-            for chunk in iter(lambda: ready_file.read(1024 * 1024), b""):
-                ready_video_hash.update(chunk)
+    ready_video_hash = hashlib.sha256()
+    with open(upload_path, "rb") as ready_file:
+        for chunk in iter(lambda: ready_file.read(1024 * 1024), b""):
+            ready_video_hash.update(chunk)
     upload_diag = {
         "stage": "resumable_video_transfer",
         "container_id": container_id,
