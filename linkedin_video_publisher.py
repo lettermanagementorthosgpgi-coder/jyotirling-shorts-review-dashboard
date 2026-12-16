@@ -210,7 +210,7 @@ def main():
         raise RuntimeError("Safety confirmation is false. Set confirm_public=true only after approving this test Short for public publication.")
     if not LINKEDIN_TOKEN:
         raise RuntimeError("LINKEDIN_ACCESS_TOKEN secret is missing.")
-    if not re.fullmatch(r"[^/\\]+_package\\.zip", ASSET_NAME):
+    if not ASSET_NAME.endswith("_package.zip") or "/" in ASSET_NAME or "\\" in ASSET_NAME:
         raise RuntimeError("asset_name must be a package ZIP filename such as short_01_package.zip.")
 
     print("Selected source release:", RELEASE_TAG)
