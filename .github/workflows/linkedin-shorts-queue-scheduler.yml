@@ -29,7 +29,7 @@ jobs:
         run: python -m py_compile linkedin_video_publisher.py linkedin_queue_scheduler.py
       - name: Process approved LinkedIn videos
         env:
-          GH_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
-          LINKEDIN_ACCESS_TOKEN: \${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
         run: python linkedin_queue_scheduler.py
