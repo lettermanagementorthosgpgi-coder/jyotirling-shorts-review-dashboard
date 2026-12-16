@@ -257,38 +257,44 @@ def publish_reel(item):
     # compatible MP4 before upload; do not split the request into chunks.
     import subprocess
     import tempfile
-    with tempfile.TemporaryDirectory() as temp_dir:
-        source_path = os.path.join(temp_dir, "source.mp4")
-        upload_path = os.path.join(temp_dir, "instagram_ready.mp4")
-        with open(source_path, "wb") as source_file:
-            source_file.write(video)
-        probe = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate",
-             "-of", "json", source_path],
-            capture_output=True, text=True, timeout=60
-        )
-        if probe.returncode != 0:
-            raise RuntimeError("Source MP4 failed ffprobe validation: " + probe.stderr[-1000:])
-        source_probe = json.loads(probe.stdout or "{}")
-        video_stream = next((x for x in source_probe.get("streams", []) if x.get("codec_type") == "video"), None)
-        if not video_stream:
-            raise RuntimeError("Source package contains no valid video stream.")
-        encode = subprocess.run(
-            ["ffmpeg", "-y", "-i", source_path, "-map", "0:v:0", "-map", "0:a:0?",
-             "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=30",
-             "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "baseline", "-level:v", "3.1",
-             "-pix_fmt", "yuv420p", "-crf", "24", "-maxrate", "2500k", "-bufsize", "5000k",
-             "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
-             "-movflags", "+faststart", upload_path],
-            capture_output=True, text=True, timeout=900
-        )
-        if encode.returncode != 0 or not os.path.exists(upload_path):
-            raise RuntimeError("Instagram-compatible MP4 conversion failed: " + encode.stderr[-1500:])
-        ready_video_size = os.path.getsize(upload_path)
-        ready_video_hash = hashlib.sha256()
-        with open(upload_path, "rb") as ready_file:
-            for chunk in iter(lambda: ready_file.read(1024 * 1024), b""):
-                ready_video_hash.update(chunk)
+    import atexit
+    import shutil
+    # Keep the converted MP4 alive until the binary upload and processing
+    # checks finish. TemporaryDirectory's with-block previously deleted it
+    # before upload_local_video_file() could open the path.
+    temp_dir = tempfile.mkdtemp(prefix="instagram_reel_")
+    atexit.register(shutil.rmtree, temp_dir, ignore_errors=True)
+    source_path = os.path.join(temp_dir, "source.mp4")
+    upload_path = os.path.join(temp_dir, "instagram_ready.mp4")
+    with open(source_path, "wb") as source_file:
+        source_file.write(video)
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate",
+         "-of", "json", source_path],
+        capture_output=True, text=True, timeout=60
+    )
+    if probe.returncode != 0:
+        raise RuntimeError("Source MP4 failed ffprobe validation: " + probe.stderr[-1000:])
+    source_probe = json.loads(probe.stdout or "{}")
+    video_stream = next((x for x in source_probe.get("streams", []) if x.get("codec_type") == "video"), None)
+    if not video_stream:
+        raise RuntimeError("Source package contains no valid video stream.")
+    encode = subprocess.run(
+        ["ffmpeg", "-y", "-i", source_path, "-map", "0:v:0", "-map", "0:a:0?",
+         "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=30",
+         "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "baseline", "-level:v", "3.1",
+         "-pix_fmt", "yuv420p", "-crf", "24", "-maxrate", "2500k", "-bufsize", "5000k",
+         "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+         "-movflags", "+faststart", upload_path],
+        capture_output=True, text=True, timeout=900
+    )
+    if encode.returncode != 0 or not os.path.exists(upload_path):
+        raise RuntimeError("Instagram-compatible MP4 conversion failed: " + encode.stderr[-1500:])
+    ready_video_size = os.path.getsize(upload_path)
+    ready_video_hash = hashlib.sha256()
+    with open(upload_path, "rb") as ready_file:
+        for chunk in iter(lambda: ready_file.read(1024 * 1024), b""):
+            ready_video_hash.update(chunk)
     upload_diag = {
         "stage": "resumable_video_transfer",
         "container_id": container_id,
