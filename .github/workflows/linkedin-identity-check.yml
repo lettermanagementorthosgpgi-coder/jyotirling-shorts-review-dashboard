@@ -1,0 +1,43 @@
+name: LinkedIn identity check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  identity-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check LinkedIn OIDC identity
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${LINKEDIN_ACCESS_TOKEN:-}" ]; then
+            echo "::error::LINKEDIN_ACCESS_TOKEN secret is missing."
+            exit 1
+          fi
+          echo "::add-mask::${LINKEDIN_ACCESS_TOKEN}"
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${LINKEDIN_ACCESS_TOKEN}" \
+            -H "Accept: application/json" \
+            https://api.linkedin.com/v2/userinfo \
+            -o "${RUNNER_TEMP}/linkedin-userinfo.json"
+          python - "${RUNNER_TEMP}/linkedin-userinfo.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              data = json.load(f)
+          required = ("sub", "name")
+          missing = [key for key in required if not data.get(key)]
+          if missing:
+              print("LinkedIn responded, but identity fields are missing: " + ", ".join(missing))
+              raise SystemExit(1)
+          print("LinkedIn identity check: SUCCESS")
+          print("Member name: " + str(data["name"]))
+          print("Member subject (sub): " + str(data["sub"]))
+          print("Locale available: " + ("yes" if data.get("locale") else "no"))
+          print("Email claim available: " + ("yes" if data.get("email") else "no"))
+          print("Access token was not printed.")
+          PY
