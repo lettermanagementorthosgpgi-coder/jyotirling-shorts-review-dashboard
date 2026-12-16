@@ -1,6 +1,6 @@
 # Jyotirling Shivmath — Multi-Platform Publishing Dashboard
 
-Approval-first publishing dashboard. Facebook is the active integration; YouTube, Rumble, and other destinations can be added as separate adapters later.
+Approval-first publishing dashboard. Facebook, Instagram, and LinkedIn member-profile video publishing use separate queues and schedulers; YouTube remains integrated through its existing uploader.
 
 ## GitHub-based architecture
 - Website frontend: one self-contained HTML file at `https://jyotirlingshivmath.in/facebook-upload.html`, hosted in the website repository.
@@ -9,6 +9,7 @@ Approval-first publishing dashboard. Facebook is the active integration; YouTube
 - The user previews each Short, edits the Facebook title/caption, chooses publish-now or a future time, and explicitly approves adding it to `facebook_queue/queue.json`.
 - After approval, the frontend requests an immediate workflow run. The worker also polls automatically every 5 minutes.
 - The worker downloads the selected ZIP on the GitHub Actions runner, uploads the MP4 through Meta's Page Reels API, and writes status/history back to the queue.
+- LinkedIn has an isolated `linkedin_queue/queue.json` and `linkedin_queue_scheduler.py`; its five-minute GitHub Actions workflow processes only approved, due items using the existing `LINKEDIN_ACCESS_TOKEN` secret and publishes as the authorized member profile.
 - Consecutive videos in one worker run are separated by a 5-minute wait.
 - Facebook Page credentials are stored as GitHub Actions repository Secrets; they are never placed in the HTML or queue.
 
