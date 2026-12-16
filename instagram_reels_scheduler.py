@@ -1,6 +1,7 @@
 import base64
 import io
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -150,6 +151,49 @@ def graph_get(path, params):
 def graph_post(path, params):
     return request_json(graph_url(path, params), method="POST", timeout=600)
 
+def upload_local_video_file(upload_uri, upload_path, token, file_size):
+    """Stream a local MP4 to Meta's returned Instagram resumable-upload URI."""
+    parsed = urllib.parse.urlsplit(upload_uri)
+    if parsed.scheme != "https" or parsed.hostname != "rupload.facebook.com":
+        raise RuntimeError("Meta returned an unexpected Instagram upload host or scheme.")
+    if not parsed.path.startswith("/ig-api-upload/") or not parsed.path.rsplit("/", 1)[-1]:
+        raise RuntimeError("Meta returned an invalid Instagram resumable-upload path.")
+
+    target = urllib.parse.urlunsplit(("", "", parsed.path, parsed.query, ""))
+    connection = http.client.HTTPSConnection(parsed.hostname, timeout=900)
+    headers = {
+        "Authorization": "OAuth " + token,
+        "offset": "0",
+        "file_size": str(file_size),
+        "Content-Type": "application/octet-stream",
+        "Content-Length": str(file_size),
+        "User-Agent": "Jyotirling-Instagram-Reels-Scheduler/1.0",
+    }
+    try:
+        connection.putrequest("POST", target, skip_accept_encoding=True)
+        for name, value in headers.items():
+            connection.putheader(name, value)
+        connection.endheaders()
+        sent = 0
+        with open(upload_path, "rb") as video_file:
+            while True:
+                chunk = video_file.read(1024 * 1024)
+                if not chunk:
+                    break
+                connection.send(chunk)
+                sent += len(chunk)
+        if sent != file_size:
+            raise RuntimeError(
+                f"Local MP4 size changed during upload (expected {file_size}, sent {sent})."
+            )
+        response = connection.getresponse()
+        raw = response.read()
+        response_headers = {key.lower(): value for key, value in response.getheaders()}
+        return response.status, response_headers, raw
+    finally:
+        connection.close()
+
+
 class InstagramUploadError(RuntimeError):
     def __init__(self, message, diagnostics):
         super().__init__(message)
@@ -197,10 +241,7 @@ def publish_reel(item):
         "access_token": IG_TOKEN,
     })
     container_id = str(container.get("id", ""))
-    upload_uri = container.get("uri") or (
-        f"https://rupload.facebook.com/ig-api-upload/{container_id}"
-        if container_id else ""
-    )
+    upload_uri = str(container.get("uri") or "")
     print("INSTAGRAM CONTAINER RESPONSE", json.dumps({
         "response_keys": sorted(container.keys()),
         "container_id_present": bool(container_id),
@@ -243,39 +284,41 @@ def publish_reel(item):
         )
         if encode.returncode != 0 or not os.path.exists(upload_path):
             raise RuntimeError("Instagram-compatible MP4 conversion failed: " + encode.stderr[-1500:])
+        ready_video_size = os.path.getsize(upload_path)
+        ready_video_hash = hashlib.sha256()
         with open(upload_path, "rb") as ready_file:
-            ready_video = ready_file.read()
+            for chunk in iter(lambda: ready_file.read(1024 * 1024), b""):
+                ready_video_hash.update(chunk)
     upload_diag = {
         "stage": "resumable_video_transfer",
         "container_id": container_id,
         "source_video_bytes": len(video),
         "source_video_sha256": hashlib.sha256(video).hexdigest(),
-        "upload_video_bytes": len(ready_video),
-        "upload_video_sha256": hashlib.sha256(ready_video).hexdigest(),
+        "upload_video_bytes": ready_video_size,
+        "upload_video_sha256": ready_video_hash.hexdigest(),
         "source_probe": source_probe,
         "upload_host": urllib.parse.urlparse(upload_uri).hostname or "unknown",
         "upload_path": urllib.parse.urlparse(upload_uri).path,
-        "upload_method": "single_full_file_post",
+        "upload_method": "streamed_local_file_binary_post",
         "offset": 0,
     }
-    headers = {
-        "Authorization": "OAuth " + IG_TOKEN,
-        "offset": "0",
-        "file_size": str(len(ready_video)),
-        "Content-Type": "application/octet-stream",
-    }
-    req = urllib.request.Request(upload_uri, data=ready_video, method="POST", headers=headers)
     upload_started = time.time()
     try:
-        with urllib.request.urlopen(req, timeout=900) as response:
-            raw_upload = response.read()
-            upload_diag["http_status"] = response.status
-            upload_diag["response_headers"] = {
-                key: response.headers.get(key) for key in
-                ("x-fb-request-id", "x-fb-trace-id", "x-fb-rev", "x-fb-debug")
-                if response.headers.get(key)
-            }
-            upload_result = json.loads(raw_upload.decode("utf-8")) if raw_upload else {}
+        http_status, response_headers, raw_upload = upload_local_video_file(
+            upload_uri, upload_path, IG_TOKEN, ready_video_size
+        )
+        if http_status >= 400:
+            raise urllib.error.HTTPError(
+                upload_uri, http_status, "Instagram resumable upload failed",
+                response_headers, io.BytesIO(raw_upload)
+            )
+        upload_diag["http_status"] = http_status
+        upload_diag["response_headers"] = {
+            key: response_headers.get(key) for key in
+            ("x-fb-request-id", "x-fb-trace-id", "x-fb-rev", "x-fb-debug")
+            if response_headers.get(key)
+        }
+        upload_result = json.loads(raw_upload.decode("utf-8")) if raw_upload else {}
             upload_diag["response"] = upload_result
     except urllib.error.HTTPError as exc:
         raw_error = exc.read().decode("utf-8", errors="replace")[:4000]
@@ -302,7 +345,7 @@ def publish_reel(item):
             code = str(status_after_failure.get("status_code") or status_after_failure.get("status") or "").upper()
             if code == "FINISHED":
                 upload_diag["upload_reconciled"] = "container_already_finished"
-            elif transferred is not None and transferred >= len(ready_video) and code not in ("ERROR", "EXPIRED"):
+            elif transferred is not None and transferred >= ready_video_size and code not in ("ERROR", "EXPIRED"):
                 upload_diag["upload_reconciled"] = "full_file_received_processing_continues"
                 print("Instagram received the full Reel despite the upload HTTP error; checking processing state.")
                 wait_for_reel_processing(container_id)
@@ -334,7 +377,7 @@ def publish_reel(item):
             transferred = container_upload_progress(status_after_response)
             code = str(status_after_response.get("status_code") or status_after_response.get("status") or "").upper()
             if code != "FINISHED" and not (
-                transferred is not None and transferred >= len(ready_video) and code not in ("ERROR", "EXPIRED")
+                transferred is not None and transferred >= ready_video_size and code not in ("ERROR", "EXPIRED")
             ):
                 raise InstagramUploadError(
                     "Instagram did not confirm full-file upload: " + json.dumps(upload_result)[:1500],
