@@ -56,6 +56,84 @@
       "publisher_log": "Selected source release: Friday\nSelected package: short_04_package.zip\nSelected MP4 bytes: 58387671\nVideo upload part 1/14: complete\nVideo upload part 2/14: complete\nVideo upload part 3/14: complete\nVideo upload part 4/14: complete\nVideo upload part 5/14: complete\nVideo upload part 6/14: complete\nVideo upload part 7/14: complete\nVideo upload part 8/14: complete\nVideo upload part 9/14: complete\nVideo upload part 10/14: complete\nVideo upload part 11/14: complete\nVideo upload part 12/14: complete\nVideo upload part 13/14: complete\nVideo upload part 14/14: complete\nLinkedIn video upload finalized.\nLinkedIn video processing status: WAITING_UPLOAD\nLinkedIn video processing status: AVAILABLE\nLinkedIn public video post: SUCCESS\nPost ID: urn:li:ugcPost:7538885873602281472\nVisibility: PUBLIC\nPost URL: https://www.linkedin.com/feed/update/urn:li:ugcPost:7538885873602281472/",
       "processed_at": "2026-12-16T08:40:58.344135+00:00",
       "message": "LinkedIn confirmed public video post."
+    },
+    {
+      "source_key": "Friday:884268218:scheduled:2026-12-16T09:09:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 884268218,
+      "asset_name": "short_05_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-16T09:09:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-16T08:53:36.000Z"
+    },
+    {
+      "source_key": "Friday:884280514:scheduled:2026-12-16T09:19:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 884280514,
+      "asset_name": "short_06_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-16T09:19:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-16T08:53:36.000Z"
+    },
+    {
+      "source_key": "Friday:884290209:scheduled:2026-12-16T09:29:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 884290209,
+      "asset_name": "short_07_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-16T09:29:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-16T08:53:36.000Z"
+    },
+    {
+      "source_key": "Friday:884299786:scheduled:2026-12-16T09:39:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 884299786,
+      "asset_name": "short_08_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-16T09:39:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-16T08:53:36.000Z"
+    },
+    {
+      "source_key": "Friday:884304816:scheduled:2026-12-16T09:49:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 884304816,
+      "asset_name": "short_09_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-16T09:49:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-16T08:53:36.000Z"
+    },
+    {
+      "source_key": "Friday:884316187:scheduled:2026-12-16T09:59:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 884316187,
+      "asset_name": "short_10_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-16T09:59:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-16T08:53:36.000Z"
     }
   ]
 }
