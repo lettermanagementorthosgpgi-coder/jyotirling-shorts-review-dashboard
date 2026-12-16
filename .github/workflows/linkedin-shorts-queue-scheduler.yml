@@ -2,11 +2,12 @@ name: LinkedIn Shorts Queue Scheduler
 
 on:
   schedule:
-    - cron: "2-59/5 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     paths:
       - "linkedin_queue/queue.json"
+      - ".github/workflows/linkedin-shorts-queue-scheduler.yml"
 
 permissions:
   contents: write
