@@ -319,7 +319,7 @@ def publish_reel(item):
             if response_headers.get(key)
         }
         upload_result = json.loads(raw_upload.decode("utf-8")) if raw_upload else {}
-            upload_diag["response"] = upload_result
+        upload_diag["response"] = upload_result
     except urllib.error.HTTPError as exc:
         raw_error = exc.read().decode("utf-8", errors="replace")[:4000]
         upload_diag.update({
