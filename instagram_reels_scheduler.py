@@ -189,7 +189,7 @@ def upload_local_video_file(upload_uri, upload_path, token, file_size):
         response = connection.getresponse()
         raw = response.read()
         response_headers = {key.lower(): value for key, value in response.getheaders()}
-        return response.status, response_headers, raw
+        return response.status, response_headers, raw, sent
     finally:
         connection.close()
 
@@ -291,6 +291,14 @@ def publish_reel(item):
     if encode.returncode != 0 or not os.path.exists(upload_path):
         raise RuntimeError("Instagram-compatible MP4 conversion failed: " + encode.stderr[-1500:])
     ready_video_size = os.path.getsize(upload_path)
+    upload_probe_result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_type,codec_name,width,height,pix_fmt,r_frame_rate",
+         "-of", "json", upload_path],
+        capture_output=True, text=True, timeout=60
+    )
+    if upload_probe_result.returncode != 0:
+        raise RuntimeError("Prepared Instagram MP4 failed ffprobe validation: " + upload_probe_result.stderr[-1000:])
+    upload_probe = json.loads(upload_probe_result.stdout or "{}")
     ready_video_hash = hashlib.sha256()
     with open(upload_path, "rb") as ready_file:
         for chunk in iter(lambda: ready_file.read(1024 * 1024), b""):
@@ -303,6 +311,7 @@ def publish_reel(item):
         "upload_video_bytes": ready_video_size,
         "upload_video_sha256": ready_video_hash.hexdigest(),
         "source_probe": source_probe,
+        "upload_probe": upload_probe,
         "upload_host": urllib.parse.urlparse(upload_uri).hostname or "unknown",
         "upload_path": urllib.parse.urlparse(upload_uri).path,
         "upload_method": "streamed_local_file_binary_post",
@@ -310,9 +319,10 @@ def publish_reel(item):
     }
     upload_started = time.time()
     try:
-        http_status, response_headers, raw_upload = upload_local_video_file(
+        http_status, response_headers, raw_upload, bytes_sent = upload_local_video_file(
             upload_uri, upload_path, IG_TOKEN, ready_video_size
         )
+        upload_diag["bytes_sent_from_runner"] = bytes_sent
         if http_status >= 400:
             raise urllib.error.HTTPError(
                 upload_uri, http_status, "Instagram resumable upload failed",
@@ -412,7 +422,12 @@ def publish_reel(item):
     media_id = str(published.get("id", ""))
     if not media_id:
         raise RuntimeError("Instagram did not confirm publishing: " + json.dumps(published)[:1000])
-    return {"instagram_container_id": container_id, "instagram_media_id": media_id}
+    upload_diag["published_media_id"] = media_id
+    return {
+        "instagram_container_id": container_id,
+        "instagram_media_id": media_id,
+        "upload_diagnostics": upload_diag,
+    }
 
 def parse_time(value):
     dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
@@ -517,6 +532,7 @@ def main():
             item["processed_at"] = datetime.now(timezone.utc).isoformat()
             item["message"] = "Instagram confirmed Reel publishing."
             print(item["message"], item.get("asset_name"), item.get("instagram_media_id"))
+            print("INSTAGRAM SUCCESS DIAGNOSTICS", json.dumps(item.get("upload_diagnostics", {}), ensure_ascii=False)[:5000])
         except Exception as exc:
             item["status"] = "error"
             item["error"] = str(exc)[:1800]
