@@ -1,0 +1,52 @@
+name: LinkedIn approved Short video test
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Source Shorts release tag"
+        required: true
+        default: "Friday"
+        type: string
+      asset_name:
+        description: "One ZIP package, e.g. short_01_package.zip"
+        required: true
+        default: "short_01_package.zip"
+        type: string
+      video_title:
+        description: "Optional LinkedIn video title (leave blank to use package metadata)"
+        required: false
+        type: string
+      post_caption:
+        description: "Optional LinkedIn post caption (leave blank to use package metadata)"
+        required: false
+        type: string
+      confirm_public:
+        description: "I approve publishing this selected Short publicly on my LinkedIn member profile"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  publish-one-approved-short:
+    if: inputs.confirm_public == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish one approved LinkedIn Short
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPOSITORY: lettermanagementorthosgpgi-coder/jyotirlingshivmathlive
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_VERSION: "202611"
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          ASSET_NAME: ${{ inputs.asset_name }}
+          VIDEO_TITLE: ${{ inputs.video_title }}
+          POST_CAPTION: ${{ inputs.post_caption }}
+          CONFIRM_PUBLIC: ${{ inputs.confirm_public }}
+        run: python linkedin_video_publisher.py
