@@ -37,6 +37,78 @@
       "threads_media_type": "VIDEO",
       "threads_timestamp": "2026-12-17T08:32:16+0000",
       "verification_checked_at": "2026-12-17T08:33:08.332918+00:00"
+    },
+    {
+      "source_key": "Friday:889961856:Threads",
+      "release_tag": "Friday",
+      "asset_id": 889961856,
+      "asset_name": "short_03_package.zip",
+      "approved": true,
+      "status": "pending",
+      "scheduled_at": "2026-12-17T08:34:00Z"
+    },
+    {
+      "source_key": "Friday:889966272:Threads",
+      "release_tag": "Friday",
+      "asset_id": 889966272,
+      "asset_name": "short_04_package.zip",
+      "approved": true,
+      "status": "pending",
+      "scheduled_at": "2026-12-17T08:34:00Z"
+    },
+    {
+      "source_key": "Friday:889972671:Threads",
+      "release_tag": "Friday",
+      "asset_id": 889972671,
+      "asset_name": "short_05_package.zip",
+      "approved": true,
+      "status": "pending",
+      "scheduled_at": "2026-12-17T08:34:00Z"
+    },
+    {
+      "source_key": "Friday:889977855:Threads",
+      "release_tag": "Friday",
+      "asset_id": 889977855,
+      "asset_name": "short_06_package.zip",
+      "approved": true,
+      "status": "pending",
+      "scheduled_at": "2026-12-17T08:34:00Z"
+    },
+    {
+      "source_key": "Friday:889984884:Threads",
+      "release_tag": "Friday",
+      "asset_id": 889984884,
+      "asset_name": "short_07_package.zip",
+      "approved": true,
+      "status": "pending",
+      "scheduled_at": "2026-12-17T08:34:00Z"
+    },
+    {
+      "source_key": "Friday:889990902:Threads",
+      "release_tag": "Friday",
+      "asset_id": 889990902,
+      "asset_name": "short_08_package.zip",
+      "approved": true,
+      "status": "pending",
+      "scheduled_at": "2026-12-17T08:34:00Z"
+    },
+    {
+      "source_key": "Friday:889994294:Threads",
+      "release_tag": "Friday",
+      "asset_id": 889994294,
+      "asset_name": "short_09_package.zip",
+      "approved": true,
+      "status": "pending",
+      "scheduled_at": "2026-12-17T08:34:00Z"
+    },
+    {
+      "source_key": "Friday:889997754:Threads",
+      "release_tag": "Friday",
+      "asset_id": 889997754,
+      "asset_name": "short_10_package.zip",
+      "approved": true,
+      "status": "pending",
+      "scheduled_at": "2026-12-17T08:34:00Z"
     }
   ]
 }
