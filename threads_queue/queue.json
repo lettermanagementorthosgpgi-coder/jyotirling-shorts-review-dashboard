@@ -18,6 +18,15 @@
       "threads_media_type": "VIDEO",
       "threads_timestamp": "2026-12-17T08:15:22+0000",
       "verification_checked_at": "2026-12-17T08:22:30.680434+00:00"
+    },
+    {
+      "source_key": "Friday:889954959:Threads",
+      "release_tag": "Friday",
+      "asset_id": 889954959,
+      "asset_name": "short_02_package.zip",
+      "approved": true,
+      "status": "pending",
+      "scheduled_at": "2026-12-17T08:27:00Z"
     }
   ]
 }
