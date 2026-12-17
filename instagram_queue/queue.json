@@ -3010,9 +3010,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-17T18:45:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2026-12-17T09:29:26.215Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2026-12-17T18:45:39.516819+00:00"
     }
   ]
 }
