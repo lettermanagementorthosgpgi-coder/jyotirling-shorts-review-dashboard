@@ -133,7 +133,7 @@ def publish(item):
         posted=threads_call("me/threads_publish","POST",{"creation_id":cid})
         pid=posted.get("id")
         if not pid:raise RuntimeError("Threads did not confirm a published post ID.")
-        return {"threads_post_id":str(pid),"threads_video_source_url":public_url,"message":"Threads API confirmed the video post."}
+        return {"threads_post_id":str(pid),"message":"Threads API confirmed the video post."}
     finally:
         if rid and tag:cleanup_public_video(rid,tag)
 
