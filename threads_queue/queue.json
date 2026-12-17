@@ -12,7 +12,12 @@
       "threads_post_id": "17893500993479937",
       "message": "Threads API confirmed the video post.",
       "processed_at": "2026-12-17T08:15:27.118841+00:00",
-      "verification_requested_at": "2026-12-17T08:22:20.245Z"
+      "verification_requested_at": "2026-12-17T08:22:20.245Z",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/DhCubtCBLz4",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-17T08:15:22+0000",
+      "verification_checked_at": "2026-12-17T08:22:30.680434+00:00"
     }
   ]
 }
