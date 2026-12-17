@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Facebook Groups Share Helper | Jyotirling Shivmath</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#263650;--muted:#9aabc2;--gold:#e8b85b;--white:#f7f8fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#1b2d49 0,transparent 36%),var(--bg);color:var(--white);font:16px/1.55 system-ui,sans-serif}
+header{padding:22px clamp(18px,5vw,60px);border-bottom:1px solid var(--line)}main{max-width:900px;margin:32px auto;padding:0 18px}
+h1{font-size:24px;margin:0}h2{font-size:20px;margin:0 0 12px}.muted{color:var(--muted);font-size:14px}
+.panel{background:linear-gradient(145deg,#15233a,#101a2b);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+label{display:block;margin:12px 0 6px;font-weight:650}input,textarea{width:100%;background:#0b1423;border:1px solid #40516b;border-radius:9px;color:white;padding:11px;font:inherit}textarea{min-height:105px;resize:vertical}
+button{background:#b7832f;color:#101827;border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer;margin:8px 8px 0 0}button.secondary{background:#263650;color:#e8edf6}
+.notice{border-left:3px solid var(--gold);padding:12px 14px;background:#111c2d;color:#e7d4ad;border-radius:4px}
+.group{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.group:last-child{border:0}.group a{color:#f0c56b;overflow-wrap:anywhere}
+.status{min-height:24px;color:#f0c56b}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}footer{max-width:900px;margin:40px auto;padding:20px;color:#8293aa;font-size:13px}
+</style></head>
+<body>
+<header><h1>ॐ Jyotirling Shivmath — Facebook Groups Share</h1><p class="muted">Published Page Reel को चुने हुए Groups में साझा करने का सहायक पृष्ठ</p></header>
+<main>
+<section class="panel">
+<h2>1. Published Facebook Reel</h2>
+<p class="muted">Page पर Reel प्रकाशित होने के बाद उसका public link यहाँ paste करें। Scheduled Reel को publish होने से पहले share न करें।</p>
+<label for="reelUrl">Facebook Reel URL</label><input id="reelUrl" type="url" placeholder="https://www.facebook.com/reel/..." autocomplete="url">
+<label for="caption">Group के लिए संदेश / Caption</label><textarea id="caption" placeholder="यहाँ अपना संदेश लिखें…"></textarea>
+<div class="row"><button id="copyCaption" class="secondary" type="button">Caption Copy करें</button><button id="share" type="button">Facebook Share खोलें</button></div>
+<p id="status" class="status" role="status"></p>
+</section>
+<section class="panel">
+<h2>2. आपके चुने हुए Facebook Groups</h2>
+<p class="muted">Group का नाम और उसका URL जोड़ें। सूची इसी browser में सुरक्षित रहेगी। यह केवल आपकी सुविधा के लिए है; Facebook में अंतिम Group चुनना और Share दबाना आपको स्वयं करना होगा।</p>
+<label for="groupName">Group का नाम</label><input id="groupName" placeholder="जैसे: शिवभक्त समूह">
+<label for="groupUrl">Group URL</label><input id="groupUrl" type="url" placeholder="https://www.facebook.com/groups/...">
+<div class="row"><button id="addGroup" type="button">Group जोड़ें</button><button id="clearGroups" class="secondary" type="button">सभी Groups हटाएँ</button></div>
+<div id="groups" aria-live="polite"></div>
+</section>
+<section class="panel notice">
+<strong>जरूरी सीमा:</strong> Meta की सामान्य Groups API से आपके पहले से बने Groups में third-party dashboard द्वारा सीधे/स्वचालित पोस्टिंग उपलब्ध नहीं है। यह helper Facebook का Share composer खोलता है। वहाँ “Share to a group” चुनें, Group चुनें और स्वयं Share की पुष्टि करें। यदि composer में Group विकल्प न दिखे, Reel URL और Caption कॉपी करके Group में सामान्य तरीके से पोस्ट करें। यह helper किसी पोस्ट को अपने-आप प्रकाशित नहीं करता।
+</section>
+</main><footer>Jyotirling Shivmath · Facebook Groups Share Helper · Existing Facebook upload queue और scheduler से अलग</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY="jyotirling_fb_group_shortcuts_v1";
+function readGroups(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch{return[]}}
+function writeGroups(v){localStorage.setItem(KEY,JSON.stringify(v));render()}
+function validFacebookUrl(raw){try{const u=new URL(raw);return ["facebook.com","www.facebook.com","m.facebook.com","fb.watch"].includes(u.hostname.toLowerCase())&&u.protocol==="https:"}catch{return false}}
+function render(){const host=$("groups");host.innerHTML="";const list=readGroups();if(!list.length){host.innerHTML='<p class="muted">अभी कोई Group shortcut नहीं जोड़ा गया।</p>';return}
+list.forEach((g,i)=>{const row=document.createElement("div");row.className="group";const info=document.createElement("div");const name=document.createElement("strong");name.textContent=g.name;const link=document.createElement("div");const a=document.createElement("a");a.href=g.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=g.url;link.append(a);info.append(name,link);const remove=document.createElement("button");remove.className="secondary";remove.textContent="हटाएँ";remove.addEventListener("click",()=>writeGroups(readGroups().filter((_,n)=>n!==i)));row.append(info,remove);host.append(row)})}
+$("addGroup").addEventListener("click",()=>{const name=$("groupName").value.trim(),url=$("groupUrl").value.trim();if(!name||!validFacebookUrl(url)){$("status").textContent="Group का नाम और सही https Facebook Group URL दर्ज करें।";return}const list=readGroups();if(list.some(g=>g.url===url)){$("status").textContent="यह Group पहले से सूची में है।";return}list.push({name,url});writeGroups(list);$("groupName").value="";$("groupUrl").value="";$("status").textContent="Group shortcut इसी browser में सुरक्षित किया गया।"});
+$("clearGroups").addEventListener("click",()=>{if(confirm("सहेजे गए सभी Group shortcuts हटाएँ?")){writeGroups([]);$("status").textContent="Group सूची साफ कर दी गई।"}});
+$("copyCaption").addEventListener("click",async()=>{const text=$("caption").value.trim();if(!text){$("status").textContent="पहले Caption लिखें।";return}try{await navigator.clipboard.writeText(text);$("status").textContent="Caption कॉपी हो गया।"}catch{$("status").textContent="Clipboard access नहीं मिला; Caption manually select करके copy करें।"}});
+$("share").addEventListener("click",()=>{const url=$("reelUrl").value.trim();if(!validFacebookUrl(url)){$("status").textContent="पहले सही public Facebook Reel URL दर्ज करें।";return}const shareUrl="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);window.open(shareUrl,"_blank","noopener,noreferrer,width=760,height=680");$("status").textContent="Facebook Share composer खुल रहा है। वहाँ Group चुनें और Share की पुष्टि करें।"});
+render();
+</script></body></html>
