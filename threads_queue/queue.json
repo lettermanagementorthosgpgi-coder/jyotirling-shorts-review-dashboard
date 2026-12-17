@@ -135,8 +135,9 @@
       "asset_id": 889997754,
       "asset_name": "short_10_package.zip",
       "approved": true,
-      "status": "pending",
-      "scheduled_at": "2026-12-17T08:34:00Z"
+      "status": "uploading",
+      "scheduled_at": "2026-12-17T08:34:00Z",
+      "started_at": "2026-12-17T08:42:54.045988+00:00"
     }
   ]
 }
