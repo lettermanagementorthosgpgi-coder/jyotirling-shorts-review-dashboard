@@ -83,8 +83,9 @@
       "asset_id": 889977855,
       "asset_name": "short_06_package.zip",
       "approved": true,
-      "status": "pending",
-      "scheduled_at": "2026-12-17T08:34:00Z"
+      "status": "uploading",
+      "scheduled_at": "2026-12-17T08:34:00Z",
+      "started_at": "2026-12-17T08:39:54.036819+00:00"
     },
     {
       "source_key": "Friday:889984884:Threads",
