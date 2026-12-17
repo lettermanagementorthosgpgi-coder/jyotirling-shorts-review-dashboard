@@ -1,0 +1,31 @@
+name: Threads Video Scheduler
+on:
+  schedule:
+    - cron: "4,14,24,34,44,54 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "threads_queue/queue.json"
+permissions:
+  contents: write
+concurrency:
+  group: threads-video-scheduler
+  cancel-in-progress: false
+jobs:
+  publish-approved-threads-videos:
+    if: github.event_name != 'push' || github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Process approved Threads videos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SOURCE_REPOSITORY: lettermanagementorthosgpgi-coder/jyotirlingshivmathlive
+          SOURCE_REPOSITORY_TOKEN: ${{ secrets.SOURCE_REPOSITORY_TOKEN }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: python threads_reels_scheduler.py
