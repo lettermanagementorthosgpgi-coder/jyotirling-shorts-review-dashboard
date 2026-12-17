@@ -72,7 +72,7 @@ def make_public_video(video, item):
     rid=release["id"]
     upload=release["upload_url"].split("{",1)[0]+"?name="+urllib.parse.quote("threads-video-"+stamp+".mp4")
     try:
-        data,_=req(upload,"POST",video,{"Content-Type":"video/mp4","Accept":"application/vnd.github+json"},timeout=300)
+        data=req(upload,"POST",video,{"Content-Type":"video/mp4","Accept":"application/vnd.github+json"},timeout=300)
         return data["browser_download_url"],rid,tag,data["id"]
     except Exception:
         try:api(f"/repos/{REPO}/releases/{rid}","DELETE")
