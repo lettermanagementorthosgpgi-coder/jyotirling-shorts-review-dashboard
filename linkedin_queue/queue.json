@@ -390,9 +390,14 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-17T10:45:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "published",
       "created_at": "2026-12-17T09:29:26.215Z",
-      "started_at": "2026-12-17T10:45:46.116940+00:00"
+      "started_at": "2026-12-17T10:45:46.116940+00:00",
+      "linkedin_post_id": "urn:li:ugcPost:7539279785160749056",
+      "linkedin_post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539279785160749056",
+      "publisher_log": "Selected source release: Friday\nSelected package: short_02_package.zip\nSelected MP4 bytes: 36494600\nVideo upload part 1/9: complete\nVideo upload part 2/9: complete\nVideo upload part 3/9: complete\nVideo upload part 4/9: complete\nVideo upload part 5/9: complete\nVideo upload part 6/9: complete\nVideo upload part 7/9: complete\nVideo upload part 8/9: complete\nVideo upload part 9/9: complete\nLinkedIn video upload finalized.\nLinkedIn video processing status: WAITING_UPLOAD\nLinkedIn video processing status: AVAILABLE\nLinkedIn public video post: SUCCESS\nPost ID: urn:li:ugcPost:7539279785160749056\nVisibility: PUBLIC\nPost URL: https://www.linkedin.com/feed/update/urn:li:ugcPost:7539279785160749056/",
+      "processed_at": "2026-12-17T10:46:14.154113+00:00",
+      "message": "LinkedIn confirmed public video post."
     },
     {
       "source_key": "Friday:894936745:scheduled:2026-12-17T11:45:00.000Z",
