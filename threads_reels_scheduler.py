@@ -177,8 +177,32 @@ def save_queue(obj):
             if "HTTP 409" not in str(e) or attempt==4:raise
             time.sleep(attempt+1)
 
+def verify_published_item(item):
+    pid=str(item.get("threads_post_id") or "").strip()
+    if not pid:return False
+    fields="id,permalink,media_type,timestamp,username,text"
+    try:
+        details=threads_call(pid,"GET",{"fields":fields})
+        item["threads_permalink"]=details.get("permalink")
+        item["threads_username"]=details.get("username")
+        item["threads_media_type"]=details.get("media_type")
+        item["threads_timestamp"]=details.get("timestamp")
+        item["verification_checked_at"]=datetime.now(timezone.utc).isoformat()
+        item.pop("verification_error",None)
+        if not item.get("threads_permalink"):
+            item["verification_error"]="Threads API returned the post but no permalink."
+    except Exception as e:
+        item["verification_checked_at"]=datetime.now(timezone.utc).isoformat()
+        item["verification_error"]=str(e)[:1200]
+    return True
+
 def main():
     obj=load_queue()
+    verified_changed=False
+    for item in obj["queue"]:
+        if item.get("status")=="published" and item.get("threads_post_id") and not item.get("threads_permalink"):
+            if verify_published_item(item):verified_changed=True
+    if verified_changed:save_queue(obj)
     now=datetime.now(timezone.utc)
     ready=[]
     for x in obj["queue"]:
