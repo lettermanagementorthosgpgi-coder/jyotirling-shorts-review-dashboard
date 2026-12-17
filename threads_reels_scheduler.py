@@ -99,11 +99,11 @@ def threads_call(path,method="POST",params=None):
 def caption_for(item,meta):
     text=str(item.get("description") or meta.get("description") or "").strip()
     tags=meta.get("hashtags") or meta.get("hash_tags") or []
-    if isinstance(tags,str):tags=re.findall(r"#[^\\s,;]+|[^,;\\n]+",tags)
+    if isinstance(tags,str):tags=re.findall(r"#[^\s,;]+|[^,;\n]+",tags)
     if isinstance(tags,list):
-        have={x.casefold() for x in re.findall(r"#[^\\s#]+",text)}
+        have={x.casefold() for x in re.findall(r"#[^\s#]+",text)}
         for t in tags:
-            t="#"+re.sub(r"\\s+","",str(t).strip().lstrip("#"))
+            t="#"+re.sub(r"\s+","",str(t).strip().lstrip("#"))
             if len(t)>1 and t.casefold() not in have:text=(text+" "+t).strip();have.add(t.casefold())
     # Threads post text limit is 500 UTF-8 bytes; trim only at a character boundary.
     out=""
