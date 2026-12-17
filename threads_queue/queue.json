@@ -1,3 +1,13 @@
 {
-  "queue": []
+  "queue": [
+    {
+      "source_key": "Friday:889951285:Threads",
+      "release_tag": "Friday",
+      "asset_id": 889951285,
+      "asset_name": "short_01_package.zip",
+      "approved": true,
+      "status": "pending",
+      "scheduled_at": "2026-12-17T00:00:00Z"
+    }
+  ]
 }
