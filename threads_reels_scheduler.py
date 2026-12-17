@@ -161,7 +161,17 @@ def save_queue(obj):
         body={"message":"Update Threads video publishing queue","content":base64.b64encode(json.dumps({"queue":merged},ensure_ascii=False,indent=2).encode()).decode(),"branch":"main","sha":remote["sha"]}
         try:
             api(f"/repos/{REPO}/contents/{QUEUE}","PUT",body)
-            obj["queue"]=merged
+            local_by_key={key(x):x for x in obj["queue"]}
+            final_queue=[]
+            for merged_item in merged:
+                local=local_by_key.get(key(merged_item))
+                if local is not None:
+                    local.clear()
+                    local.update(merged_item)
+                    final_queue.append(local)
+                else:
+                    final_queue.append(merged_item)
+            obj["queue"]=final_queue
             return
         except RuntimeError as e:
             if "HTTP 409" not in str(e) or attempt==4:raise
