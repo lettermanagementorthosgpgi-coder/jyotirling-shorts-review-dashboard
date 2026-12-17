@@ -122,9 +122,12 @@
       "asset_id": 889994294,
       "asset_name": "short_09_package.zip",
       "approved": true,
-      "status": "uploading",
+      "status": "published",
       "scheduled_at": "2026-12-17T08:34:00Z",
-      "started_at": "2026-12-17T08:42:07.970163+00:00"
+      "started_at": "2026-12-17T08:42:07.970163+00:00",
+      "threads_post_id": "17922850353540378",
+      "message": "Threads API confirmed the video post.",
+      "processed_at": "2026-12-17T08:42:51.756790+00:00"
     },
     {
       "source_key": "Friday:889997754:Threads",
