@@ -3212,9 +3212,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-18T12:00:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2026-12-18T10:41:25.748Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2026-12-18T12:01:03.815803+00:00"
     },
     {
       "source_key": "Friday:900512543:scheduled:2026-12-18T13:00:00.000Z",
