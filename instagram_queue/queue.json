@@ -4941,9 +4941,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-19T17:33:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2026-12-19T07:35:07.561Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2026-12-19T17:36:12.229571+00:00"
     }
   ]
 }
