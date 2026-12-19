@@ -821,7 +821,12 @@
       "started_at": "2026-12-19T19:19:32.529418+00:00",
       "threads_post_id": "18404860813167468",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2026-12-19T19:20:18.518839+00:00"
+      "processed_at": "2026-12-19T19:20:18.518839+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/DhJEHB9ADOk",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-19T19:20:13+0000",
+      "verification_checked_at": "2026-12-19T22:25:03.059072+00:00"
     },
     {
       "source_key": "Friday:904905353:scheduled:2026-12-19T17:33:00.000Z",
@@ -838,7 +843,12 @@
       "started_at": "2026-12-19T19:20:20.136836+00:00",
       "threads_post_id": "18100618259151473",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2026-12-19T19:21:08.672941+00:00"
+      "processed_at": "2026-12-19T19:21:08.672941+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/DhJENRvz2HL",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-19T19:21:03+0000",
+      "verification_checked_at": "2026-12-19T22:25:03.270238+00:00"
     }
   ]
 }
