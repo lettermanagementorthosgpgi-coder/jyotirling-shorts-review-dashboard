@@ -4535,9 +4535,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-19T13:33:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2026-12-19T07:35:07.561Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2026-12-19T13:35:48.534800+00:00"
     },
     {
       "source_key": "Friday:904896488:scheduled:2026-12-19T14:33:00.000Z",
