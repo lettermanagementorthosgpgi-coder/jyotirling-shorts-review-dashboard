@@ -645,7 +645,12 @@
       "started_at": "2026-12-19T10:36:00.963704+00:00",
       "threads_post_id": "18125330306099790",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2026-12-19T10:36:47.147093+00:00"
+      "processed_at": "2026-12-19T10:36:47.147093+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/DhIIMTUstSE",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-19T10:36:40+0000",
+      "verification_checked_at": "2026-12-19T15:36:36.188707+00:00"
     },
     {
       "source_key": "Friday:904885581:scheduled:2026-12-19T09:33:00.000Z",
@@ -662,7 +667,12 @@
       "started_at": "2026-12-19T10:36:48.597726+00:00",
       "threads_post_id": "18145381402625659",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2026-12-19T10:37:33.979228+00:00"
+      "processed_at": "2026-12-19T10:37:33.979228+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/DhIISBehbCj",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-19T10:37:26+0000",
+      "verification_checked_at": "2026-12-19T15:36:36.310280+00:00"
     },
     {
       "source_key": "Friday:904887761:scheduled:2026-12-19T10:33:00.000Z",
@@ -679,7 +689,12 @@
       "started_at": "2026-12-19T10:37:35.564250+00:00",
       "threads_post_id": "17949283998369145",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2026-12-19T10:38:35.886587+00:00"
+      "processed_at": "2026-12-19T10:38:35.886587+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/DhIIX19BeJy",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-19T10:38:29+0000",
+      "verification_checked_at": "2026-12-19T15:36:36.426686+00:00"
     },
     {
       "source_key": "Friday:904889456:scheduled:2026-12-19T11:33:00.000Z",
