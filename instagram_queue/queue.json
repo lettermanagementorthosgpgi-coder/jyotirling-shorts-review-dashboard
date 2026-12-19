@@ -4435,10 +4435,95 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-19T12:33:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "published",
       "created_at": "2026-12-19T07:35:07.561Z",
       "hashtags": [],
-      "started_at": "2026-12-19T12:36:04.689233+00:00"
+      "started_at": "2026-12-19T12:36:04.689233+00:00",
+      "instagram_container_id": "18030604697925878",
+      "instagram_media_id": "18422103211094473",
+      "upload_diagnostics": {
+        "stage": "resumable_video_transfer",
+        "container_id": "18030604697925878",
+        "source_video_bytes": 51156416,
+        "source_video_sha256": "36f5d1b9c44732940c96d83ad1f2019ea53878752ff2b6a0825fc117d652aa0c",
+        "upload_video_bytes": 10820407,
+        "upload_video_sha256": "5a2715c8e05075e78e0b950c3fad4733bd9f3c2308631e9804097de7f224a57a",
+        "source_probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 720,
+              "height": 1280,
+              "pix_fmt": "yuv420p",
+              "r_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio",
+              "r_frame_rate": "0/0"
+            }
+          ],
+          "format": {
+            "duration": "85.533008",
+            "size": "51156416"
+          }
+        },
+        "upload_probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 720,
+              "height": 1280,
+              "pix_fmt": "yuv420p",
+              "r_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio",
+              "r_frame_rate": "0/0"
+            }
+          ],
+          "format": {
+            "duration": "85.533008",
+            "size": "10820407"
+          }
+        },
+        "upload_host": "rupload.facebook.com",
+        "upload_path": "/ig-api-upload/v27.0/18030604697925878",
+        "upload_method": "streamed_local_file_binary_post",
+        "offset": 0,
+        "bytes_sent_from_runner": 10820407,
+        "http_status": 200,
+        "response_headers": {},
+        "response": {
+          "success": true,
+          "message": "Upload Successful."
+        },
+        "elapsed_seconds": 27.91,
+        "final_container_status": {
+          "id": "18030604697925878",
+          "status": "Finished: Media has been uploaded and it is ready to be published.",
+          "status_code": "FINISHED",
+          "video_status": {
+            "uploading_phase": {
+              "status": "complete",
+              "bytes_transferred": 10820407
+            },
+            "processing_phase": {
+              "status": "complete"
+            }
+          }
+        },
+        "published_media_id": "18422103211094473"
+      },
+      "processed_at": "2026-12-19T12:36:51.614692+00:00",
+      "message": "Instagram confirmed Reel publishing."
     },
     {
       "source_key": "Friday:904894156:scheduled:2026-12-19T13:33:00.000Z",
