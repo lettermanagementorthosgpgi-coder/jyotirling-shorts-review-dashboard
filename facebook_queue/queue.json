@@ -3820,8 +3820,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-19T08:33:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-19T07:35:07.561Z"
+      "status": "uploading",
+      "created_at": "2026-12-19T07:35:07.561Z",
+      "started_at": "2026-12-19T07:35:26.105945+00:00"
     },
     {
       "source_key": "Friday:904885581:scheduled:2026-12-19T09:33:00.000Z",
