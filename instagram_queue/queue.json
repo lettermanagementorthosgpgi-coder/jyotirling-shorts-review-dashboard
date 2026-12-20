@@ -5060,10 +5060,12 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-20T16:17:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "error",
       "created_at": "2026-12-20T14:20:29.686Z",
       "hashtags": [],
-      "started_at": "2026-12-20T16:20:31.488164+00:00"
+      "started_at": "2026-12-20T16:20:31.488164+00:00",
+      "error": "Selected Short ZIP was not found in the source Release.",
+      "processed_at": "2026-12-20T16:20:32.956407+00:00"
     },
     {
       "source_key": "Friday:910931769:scheduled:2026-12-20T17:17:00.000Z",
