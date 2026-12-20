@@ -471,6 +471,32 @@ def instagram_preflight():
     return report
 
 
+def container_failure_code(item):
+    """Return Meta's explicit terminal container code, if one was recorded."""
+    diagnostics = item.get("upload_diagnostics") or {}
+    for key in ("container_status_after_failure", "container_status_after_non_success"):
+        status = diagnostics.get(key) or {}
+        code = str(status.get("status_code") or status.get("status") or "").upper()
+        if code in ("ERROR", "EXPIRED"):
+            return code
+    return ""
+
+
+def is_safe_retry_candidate(item):
+    """Retry only a failed binary-upload stage whose Meta container is terminal.
+
+    Never retry a publishing-stage failure: media_publish can succeed even when
+    its response is lost, so an automatic retry there could create a duplicate.
+    """
+    return (
+        item.get("status") == "error"
+        and not item.get("instagram_media_id")
+        and int(item.get("retry_count") or 0) < 2
+        and str((item.get("upload_diagnostics") or {}).get("stage") or "") == "resumable_video_transfer"
+        and bool(container_failure_code(item))
+    )
+
+
 def main():
     if not IG_TOKEN or not IG_ID:
         raise RuntimeError("Missing INSTAGRAM_ACCESS_TOKEN or INSTAGRAM_BUSINESS_ACCOUNT_ID GitHub Secret.")
@@ -482,6 +508,23 @@ def main():
     ready = []
 
     for item in entries:
+        # A retry is safe only when Meta explicitly marked the previous upload
+        # container ERROR/EXPIRED. Ambiguous states and publish-stage failures
+        # remain untouched to prevent duplicate Reels.
+        if item.get("approved") is True and is_safe_retry_candidate(item):
+            try:
+                retry_at = parse_time(item.get("retry_after") or now.isoformat())
+            except Exception:
+                retry_at = now
+            if retry_at <= now:
+                item["status"] = "pending"
+                item["retry_count"] = int(item.get("retry_count") or 0) + 1
+                item["retryable"] = False
+                item["retry_started_at"] = now.isoformat()
+                item.pop("retry_after", None)
+                item["message"] = "Safe Instagram upload retry started after Meta reported a terminal container failure."
+                save_queue(obj)
+
         if item.get("status") != "pending" or item.get("approved") is not True:
             continue
         mode = item.get("publish_mode", "scheduled")
@@ -539,6 +582,12 @@ def main():
             if isinstance(exc, InstagramUploadError):
                 item["upload_diagnostics"] = exc.diagnostics
                 print("INSTAGRAM UPLOAD DIAGNOSTICS", json.dumps(exc.diagnostics, ensure_ascii=False)[:5000])
+            if is_safe_retry_candidate(item):
+                item["retryable"] = True
+                item["retry_after"] = (datetime.now(timezone.utc) + timedelta(minutes=10)).isoformat()
+                item["message"] = "Meta confirmed a terminal upload-container failure; a bounded safe retry is scheduled."
+            else:
+                item["retryable"] = False
             item["processed_at"] = datetime.now(timezone.utc).isoformat()
             print("INSTAGRAM REEL ERROR", item.get("asset_name"), item["error"])
         save_queue(obj)
