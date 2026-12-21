@@ -1091,7 +1091,12 @@
       "started_at": "2026-12-21T09:45:41.914344+00:00",
       "threads_post_id": "18435115471144677",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2026-12-21T09:46:27.725906+00:00"
+      "processed_at": "2026-12-21T09:46:27.725906+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/DhNMBzbosQl",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-21T09:46:21+0000",
+      "verification_checked_at": "2026-12-21T09:50:48.016085+00:00"
     },
     {
       "source_key": "Friday:914486805:scheduled:2026-12-21T10:45:00.000Z",
