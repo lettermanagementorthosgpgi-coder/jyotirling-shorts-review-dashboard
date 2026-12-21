@@ -222,6 +222,10 @@ def main():
         except Exception as e:
             x["status"]="error";x["error"]="Invalid scheduled_at: "+str(e)[:300];x["processed_at"]=now.isoformat();save_queue(obj)
     if not ready:print("No approved Threads videos are due.");return
+    ready.sort(key=lambda x:str(x.get("scheduled_at") or ""))
+    due_count=len(ready)
+    ready=ready[:1]
+    print(f"Due Threads items: {due_count}; this run will publish only the earliest scheduled Short.")
     for item in ready:
         item["status"]="uploading";item["started_at"]=datetime.now(timezone.utc).isoformat();save_queue(obj)
         try:
