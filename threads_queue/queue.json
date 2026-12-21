@@ -962,6 +962,9 @@
       "status": "pending",
       "created_at": "2026-12-20T14:20:29.686Z"
     },
-    {}
+    {
+      "status": "uploading",
+      "started_at": "2026-12-21T07:23:33.824185+00:00"
+    }
   ]
 }
