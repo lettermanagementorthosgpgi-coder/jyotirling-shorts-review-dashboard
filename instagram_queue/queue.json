@@ -5043,12 +5043,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-20T15:17:00.000Z",
       "approved": true,
-      "status": "error",
+      "status": "pending",
       "created_at": "2026-12-20T14:20:29.686Z",
-      "hashtags": [],
-      "started_at": "2026-12-20T15:20:44.157205+00:00",
-      "error": "Selected Short ZIP was not found in the source Release.",
-      "processed_at": "2026-12-20T15:20:45.780346+00:00"
+      "hashtags": []
     },
     {
       "source_key": "Friday:910924115:scheduled:2026-12-20T16:17:00.000Z",
@@ -5060,12 +5057,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-20T16:17:00.000Z",
       "approved": true,
-      "status": "error",
+      "status": "pending",
       "created_at": "2026-12-20T14:20:29.686Z",
-      "hashtags": [],
-      "started_at": "2026-12-20T16:20:31.488164+00:00",
-      "error": "Selected Short ZIP was not found in the source Release.",
-      "processed_at": "2026-12-20T16:20:32.956407+00:00"
+      "hashtags": []
     },
     {
       "source_key": "Friday:910931769:scheduled:2026-12-20T17:17:00.000Z",
@@ -5077,12 +5071,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-20T17:17:00.000Z",
       "approved": true,
-      "status": "error",
+      "status": "pending",
       "created_at": "2026-12-20T14:20:29.686Z",
-      "hashtags": [],
-      "started_at": "2026-12-20T17:20:41.393938+00:00",
-      "error": "Selected Short ZIP was not found in the source Release.",
-      "processed_at": "2026-12-20T17:20:43.387300+00:00"
+      "hashtags": []
     },
     {
       "source_key": "Friday:910936090:scheduled:2026-12-20T18:17:00.000Z",
@@ -5094,12 +5085,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-20T18:17:00.000Z",
       "approved": true,
-      "status": "error",
+      "status": "pending",
       "created_at": "2026-12-20T14:20:29.686Z",
-      "hashtags": [],
-      "started_at": "2026-12-20T18:20:47.145182+00:00",
-      "error": "Selected Short ZIP was not found in the source Release.",
-      "processed_at": "2026-12-20T18:20:49.195632+00:00"
+      "hashtags": []
     },
     {
       "source_key": "Friday:910947828:scheduled:2026-12-20T19:17:00.000Z",
@@ -5111,12 +5099,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-20T19:17:00.000Z",
       "approved": true,
-      "status": "error",
+      "status": "pending",
       "created_at": "2026-12-20T14:20:29.686Z",
-      "hashtags": [],
-      "started_at": "2026-12-20T19:20:45.756852+00:00",
-      "error": "Selected Short ZIP was not found in the source Release.",
-      "processed_at": "2026-12-20T19:20:47.411857+00:00"
+      "hashtags": []
     },
     {
       "source_key": "Friday:910952300:scheduled:2026-12-20T20:17:00.000Z",
@@ -5128,12 +5113,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-20T20:17:00.000Z",
       "approved": true,
-      "status": "error",
+      "status": "pending",
       "created_at": "2026-12-20T14:20:29.686Z",
-      "hashtags": [],
-      "started_at": "2026-12-20T20:20:43.906728+00:00",
-      "error": "Selected Short ZIP was not found in the source Release.",
-      "processed_at": "2026-12-20T20:20:45.605628+00:00"
+      "hashtags": []
     },
     {
       "source_key": "Friday:910956782:scheduled:2026-12-20T21:17:00.000Z",
@@ -5145,12 +5127,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-20T21:17:00.000Z",
       "approved": true,
-      "status": "error",
+      "status": "pending",
       "created_at": "2026-12-20T14:20:29.686Z",
-      "hashtags": [],
-      "started_at": "2026-12-20T21:20:45.169550+00:00",
-      "error": "Selected Short ZIP was not found in the source Release.",
-      "processed_at": "2026-12-20T21:20:47.533478+00:00"
+      "hashtags": []
     },
     {
       "source_key": "Friday:910961272:scheduled:2026-12-20T22:17:00.000Z",
@@ -5162,12 +5141,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-20T22:17:00.000Z",
       "approved": true,
-      "status": "error",
+      "status": "pending",
       "created_at": "2026-12-20T14:20:29.686Z",
-      "hashtags": [],
-      "started_at": "2026-12-20T22:27:21.546875+00:00",
-      "error": "Selected Short ZIP was not found in the source Release.",
-      "processed_at": "2026-12-20T22:27:23.788597+00:00"
+      "hashtags": []
     }
   ]
 }
