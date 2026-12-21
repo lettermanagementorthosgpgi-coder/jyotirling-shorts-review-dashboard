@@ -44,8 +44,16 @@ def source_json(url):
 def extract_video(item):
     tag=urllib.parse.quote(str(item["release_tag"]),safe="")
     rel=source_json(f"{API}/repos/{SOURCE}/releases/tags/{tag}")
-    asset=next((x for x in rel.get("assets",[]) if int(x.get("id",-1))==int(item["asset_id"])),None)
-    if not asset:raise RuntimeError("Selected ZIP package not found in source release.")
+    assets=rel.get("assets",[])
+    asset=next((x for x in assets if int(x.get("id",-1))==int(item.get("asset_id",-1))),None)
+    if not asset:
+        asset_name=str(item.get("asset_name") or "").strip()
+        if not asset_name or "/" in asset_name or "\\" in asset_name or not asset_name.lower().endswith(".zip"):
+            raise RuntimeError("Selected ZIP not found by asset_id, and Queue has no safe exact asset_name fallback.")
+        matches=[x for x in assets if x.get("name")==asset_name]
+        if len(matches)!=1:
+            raise RuntimeError(f"Selected ZIP lookup failed: asset_id={item.get('asset_id')}, asset_name={asset_name!r}, exact_name_matches={len(matches)}.")
+        asset=matches[0]
     request=urllib.request.Request(asset["url"],headers={**source_headers(),"Accept":"application/octet-stream"})
     with urllib.request.urlopen(request,timeout=300) as r: blob=r.read(MAX_ZIP+1)
     if len(blob)>MAX_ZIP:raise RuntimeError("ZIP exceeds 250 MB safety limit.")
