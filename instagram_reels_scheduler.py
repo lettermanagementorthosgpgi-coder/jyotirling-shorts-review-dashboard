@@ -85,9 +85,19 @@ def download_package(item):
     tag = urllib.parse.quote(str(item["release_tag"]), safe="")
     release_url = f"{API}/repos/{SOURCE_REPO}/releases/tags/{tag}"
     release = request_json(release_url, headers=source_headers())
-    asset = next((a for a in release.get("assets", []) if int(a.get("id", -1)) == int(item["asset_id"])), None)
+    assets = release.get("assets", [])
+    asset = next((a for a in assets if int(a.get("id", -1)) == int(item.get("asset_id", -1))), None)
     if not asset:
-        raise RuntimeError("Selected Short ZIP was not found in the source Release.")
+        asset_name = str(item.get("asset_name") or "").strip()
+        if not asset_name or "/" in asset_name or "\\" in asset_name or not asset_name.lower().endswith(".zip"):
+            raise RuntimeError("Selected Short ZIP was not found by asset_id, and Queue has no safe exact asset_name fallback.")
+        matches = [a for a in assets if a.get("name") == asset_name]
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"Selected Short ZIP lookup failed: asset_id={item.get('asset_id')}, "
+                f"asset_name={asset_name!r}, exact_name_matches={len(matches)}."
+            )
+        asset = matches[0]
     req = urllib.request.Request(asset["url"], headers=source_headers("application/octet-stream"))
     with urllib.request.urlopen(req, timeout=300) as response:
         archive_bytes = response.read(MAX_ZIP_BYTES + 1)
