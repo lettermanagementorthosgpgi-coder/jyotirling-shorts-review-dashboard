@@ -531,6 +531,10 @@ def main():
         print("No approved Instagram items are due.")
         return
 
+    due_count = len(ready)
+    ready = ready[:1]
+    print(f"Due Instagram items: {due_count}; this run will publish only the earliest scheduled Short.")
+
     for index, item in enumerate(ready):
         item["status"] = "uploading"
         item["started_at"] = datetime.now(timezone.utc).isoformat()
