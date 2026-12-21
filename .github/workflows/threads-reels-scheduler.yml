@@ -1,8 +1,9 @@
 name: Threads Video Scheduler
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Instagram Reels Scheduler"]
+    types: [in_progress]
   push:
     paths:
       - "threads_queue/queue.json"
