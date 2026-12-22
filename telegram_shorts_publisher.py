@@ -21,7 +21,7 @@ BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 CHAT_ID = os.getenv("TELEGRAM_CHANNEL_ID", "@jyotirlingshivmath")
 QUEUE_PATH = "telegram_queue/queue.json"
 MAX_ZIP_BYTES = 180 * 1024 * 1024
-MAX_VIDEO_BYTES = 50 * 1024 * 1024
+MAX_VIDEO_BYTES = 49_000_000
 CAPTION_LIMIT = 1024
 TEXT_LIMIT = 4000
 
@@ -94,7 +94,7 @@ def compress_video_if_needed(video):
     if len(video) <= MAX_VIDEO_BYTES:
         return video, False
 
-    target_bytes = 47 * 1024 * 1024
+    target_bytes = 46_000_000
     with tempfile.TemporaryDirectory(prefix="jyotirling-telegram-") as temp_dir:
         input_path = os.path.join(temp_dir, "source.mp4")
         output_path = os.path.join(temp_dir, "compressed.mp4")
