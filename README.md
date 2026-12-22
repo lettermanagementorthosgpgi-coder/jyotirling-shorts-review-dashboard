@@ -31,3 +31,16 @@ The browser Fine-grained Personal Access Token needs:
 - The website frontend and this Dashboard backend are separate repositories by design; this is the same website-frontend + GitHub-queue/Actions pattern used by the YouTube uploader.
 
 See `docs/GITHUB_ACTIONS_FACEBOOK_SETUP.md` for one-time setup.
+
+## Telegram Channel Shorts publisher
+- The Universal Shorts Scheduler writes only selected individual `short_NN_package.zip` assets to `telegram_queue/queue.json`; the original `source.mp4` and combined ZIPs are never used.
+- `.github/workflows/telegram-shorts-publisher.yml` checks the queue every 5 minutes and also runs when the queue is updated. Only entries with `approved: true` and `status: pending` are eligible; scheduled entries are sent when due.
+- `telegram_shorts_publisher.py` downloads the exact selected Release package, validates its ZIP paths, extracts the MP4 and reads the matching metadata JSON. It builds the Telegram caption from title, description, and hashtags.
+- Telegram video captions are limited to 1,024 characters. When the full caption is longer, the video is sent with the first part and the remaining text is sent as reply messages, preserving the full caption text.
+- Telegram Bot API currently accepts uploaded videos up to 50 MB. If an extracted MP4 is larger, that queue item is marked `error` and is not posted; the worker does not silently reduce video quality.
+- Create these Actions Secrets in this repository (they are separate from secrets in the Telegram bridge repository):
+  - `TELEGRAM_BOT_TOKEN`: the existing Jyotirling Shivmath Publisher bot token.
+  - `TELEGRAM_CHANNEL_ID`: `@jyotirlingshivmath`.
+  - `SOURCE_REPOSITORY_TOKEN`: optional; only required if the Friday Release source repository becomes private.
+- The bot must remain an administrator of the Telegram Channel with the Post Messages permission. The existing Channel-to-private-chat bridge remains separate and unchanged.
+
