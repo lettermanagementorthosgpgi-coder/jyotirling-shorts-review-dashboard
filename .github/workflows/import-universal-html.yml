@@ -3,7 +3,7 @@ name: Import Universal Scheduler HTML
 on:
   push:
     paths:
-      - ".github/workflows/import-universal-html.yml"
+      - "web/avg.html"
 
 permissions:
   contents: write
@@ -27,5 +27,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web/avg.html
-          git commit -m "Add Universal Scheduler at web/avg.html"
+          git commit -m "Import Universal Scheduler HTML to web/avg.html"
           git push
