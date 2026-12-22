@@ -183,12 +183,24 @@ def download_package(item):
         video_info = files[video_name]
         if video_info.file_size <= 0:
             raise RuntimeError("Short MP4 is empty.")
+        original_bytes = video_info.file_size
         video = archive.read(video_info)
+        compressed = False
         if len(video) > MAX_VIDEO_BYTES:
             video, compressed = compress_video_if_needed(video)
-            if compressed:
-                metadata["_telegram_compressed"] = True
-                metadata["_telegram_original_bytes"] = video_info.file_size
+        final_bytes = len(video)
+        metadata["_telegram_compressed"] = compressed
+        metadata["_telegram_original_bytes"] = original_bytes
+        metadata["_telegram_final_bytes"] = final_bytes
+        metadata["_telegram_saved_bytes"] = max(0, original_bytes - final_bytes)
+        print(
+            "Video size report: "
+            f"original={original_bytes} bytes ({original_bytes / 1_000_000:.2f} MB); "
+            f"final_for_Telegram={final_bytes} bytes ({final_bytes / 1_000_000:.2f} MB); "
+            f"saved={max(0, original_bytes - final_bytes)} bytes "
+            f"({max(0, original_bytes - final_bytes) / 1_000_000:.2f} MB); "
+            f"compressed={'yes' if compressed else 'no'}"
+        )
         return video, metadata
 
 def build_caption(item, metadata):
@@ -240,6 +252,11 @@ def telegram_call(method, fields=None, file_field=None, file_name=None, file_byt
     return result["result"]
 
 def send_video(video, caption, asset_name):
+    print(
+        "Telegram upload payload: "
+        f"{len(video)} bytes ({len(video) / 1_000_000:.2f} MB) "
+        f"for {asset_name.replace('.zip', '.mp4')}"
+    )
     visible = caption[:CAPTION_LIMIT]
     message = telegram_call(
         "sendVideo",
@@ -321,6 +338,10 @@ def main():
                 "telegram_message_id": message.get("message_id"),
                 "telegram_chat_id": message.get("chat", {}).get("id"),
                 "telegram_caption_length": len(caption),
+                "telegram_video_compressed": bool(metadata.get("_telegram_compressed", False)),
+                "telegram_video_original_bytes": int(metadata.get("_telegram_original_bytes", len(video))),
+                "telegram_video_uploaded_bytes": len(video),
+                "telegram_video_saved_bytes": int(metadata.get("_telegram_saved_bytes", 0)),
                 "telegram_caption_continuation": bool(remainder),
                 "processed_at": datetime.now(timezone.utc).isoformat(),
                 "message": "Telegram confirmed the Short video post.",
