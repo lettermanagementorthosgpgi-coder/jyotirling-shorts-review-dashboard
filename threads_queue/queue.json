@@ -1251,6 +1251,19 @@
       "threads_media_type": "VIDEO",
       "threads_timestamp": "2026-12-21T16:31:17+0000",
       "verification_checked_at": "2026-12-21T16:35:45.233649+00:00"
+    },
+    {
+      "source_key": "Friday:920012662:scheduled:2026-12-22T09:00:00.000Z",
+      "release_tag": "Friday",
+      "asset_id": 920012662,
+      "asset_name": "short_01_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "scheduled",
+      "scheduled_at": "2026-12-22T09:00:00.000Z",
+      "approved": true,
+      "status": "pending",
+      "created_at": "2026-12-22T08:36:49.733Z"
     }
   ]
 }
