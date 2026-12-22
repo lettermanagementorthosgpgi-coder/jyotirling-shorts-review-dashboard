@@ -1,0 +1,31 @@
+name: Import Universal Scheduler HTML
+
+on:
+  push:
+    paths:
+      - ".github/workflows/import-universal-html.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Download and validate Universal HTML
+        run: |
+          set -euo pipefail
+          mkdir -p web
+          curl --fail --location --retry 3 --retry-delay 2 "https://jyotirlingshivmath.in/universal.html" --output web/avg.html
+          test -s web/avg.html
+          head -c 64 web/avg.html | grep -qi '<!doctype html'
+      - name: Commit imported HTML
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/avg.html
+          git commit -m "Add Universal Scheduler at web/avg.html"
+          git push
