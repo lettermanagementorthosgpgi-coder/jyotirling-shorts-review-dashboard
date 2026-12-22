@@ -1,0 +1,36 @@
+name: Telegram Channel Shorts Publisher
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "telegram_queue/queue.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-channel-shorts-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish-due-shorts:
+    if: github.event_name != 'push' || github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Publish approved and due Shorts to Telegram Channel
+        env:
+          GH_TOKEN: \${{ github.token }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+          SOURCE_REPOSITORY: lettermanagementorthosgpgi-coder/jyotirlingshivmathlive
+          SOURCE_REPOSITORY_TOKEN: \${{ secrets.SOURCE_REPOSITORY_TOKEN }}
+          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: \${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: python telegram_shorts_publisher.py
