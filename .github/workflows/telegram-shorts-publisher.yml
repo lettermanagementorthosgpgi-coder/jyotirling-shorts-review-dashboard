@@ -25,6 +25,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install FFmpeg for automatic Telegram-size compression
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Validate Telegram publisher syntax
         run: python -m py_compile telegram_shorts_publisher.py
       - name: Publish approved and due Shorts to Telegram Channel
