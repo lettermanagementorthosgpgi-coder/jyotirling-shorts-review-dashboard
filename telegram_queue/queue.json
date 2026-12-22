@@ -28,12 +28,9 @@
       "title": "",
       "description": "",
       "publish_mode": "now",
-      "created_at": "2026-12-22T08:21:00.000Z",
+      "created_at": "2026-12-22T08:27:04.699Z",
       "approved": true,
-      "status": "error",
-      "started_at": "2026-12-22T08:21:38.291497+00:00",
-      "error": "Short MP4 is 62.10 MB; Telegram Bot API sendVideo upload limit is 50 MB. No Telegram post was made for this item.",
-      "processed_at": "2026-12-22T08:21:42.173452+00:00"
+      "status": "pending"
     }
   ]
 }
