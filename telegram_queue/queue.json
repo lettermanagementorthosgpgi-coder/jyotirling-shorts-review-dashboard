@@ -103,6 +103,20 @@
       "approved": true,
       "status": "pending",
       "created_at": "2026-12-22T08:37:21.981Z"
+    },
+    {
+      "source_key": "Friday:920018849:manual-retry:2026-12-22T08:58:01.706Z",
+      "release_tag": "Friday",
+      "asset_id": 920018849,
+      "asset_name": "short_02_package.zip",
+      "title": "",
+      "description": "",
+      "publish_mode": "now",
+      "created_at": "2026-12-22T08:58:01.706Z",
+      "approved": true,
+      "status": "pending",
+      "retry_of_source_key": "Friday:920018849:now:2026-12-22T08:21:00.000Z",
+      "message": "User-requested manual retry; original published record retained."
     }
   ]
 }
