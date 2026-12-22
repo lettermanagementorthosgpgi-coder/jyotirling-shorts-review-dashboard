@@ -3,6 +3,8 @@ import io
 import json
 import os
 import re
+import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -87,6 +89,55 @@ def source_headers(accept="application/vnd.github+json"):
         headers["Authorization"] = "Bearer " + source_token
     return headers
 
+
+def compress_video_if_needed(video):
+    if len(video) <= MAX_VIDEO_BYTES:
+        return video, False
+
+    target_bytes = 47 * 1024 * 1024
+    with tempfile.TemporaryDirectory(prefix="jyotirling-telegram-") as temp_dir:
+        input_path = os.path.join(temp_dir, "source.mp4")
+        output_path = os.path.join(temp_dir, "compressed.mp4")
+        with open(input_path, "wb") as handle:
+            handle.write(video)
+
+        probe = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", input_path],
+            check=True, capture_output=True, text=True, timeout=60
+        )
+        try:
+            duration = float(probe.stdout.strip())
+        except (TypeError, ValueError):
+            raise RuntimeError("Could not determine MP4 duration for safe compression.")
+        if not duration or duration <= 0:
+            raise RuntimeError("MP4 duration is invalid; compression was not attempted.")
+
+        total_bitrate = int(target_bytes * 8 / duration)
+        video_bitrate = total_bitrate - 96000
+        if video_bitrate < 250000:
+            raise RuntimeError("Video is too long or complex to fit safely under Telegram's 50 MB limit.")
+
+        for attempt in range(4):
+            rate = max(250000, int(video_bitrate * (0.82 ** attempt)))
+            if os.path.exists(output_path):
+                os.remove(output_path)
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-i", input_path,
+                 "-map", "0:v:0", "-map", "0:a?", "-c:v", "libx264",
+                 "-preset", "medium", "-pix_fmt", "yuv420p",
+                 "-b:v", str(rate), "-maxrate", str(rate), "-bufsize", str(rate * 2),
+                 "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart",
+                 "-f", "mp4", output_path],
+                check=True, capture_output=True, timeout=1200
+            )
+            size = os.path.getsize(output_path)
+            if 0 < size <= MAX_VIDEO_BYTES:
+                with open(output_path, "rb") as handle:
+                    return handle.read(), True
+
+    raise RuntimeError("Automatic compression could not bring the MP4 below Telegram's 50 MB limit. No Telegram post was made.")
+
 def download_package(item):
     tag = urllib.parse.quote(str(item["release_tag"]), safe="")
     release = json.loads(http_request(
@@ -132,14 +183,12 @@ def download_package(item):
         video_info = files[video_name]
         if video_info.file_size <= 0:
             raise RuntimeError("Short MP4 is empty.")
-        if video_info.file_size > MAX_VIDEO_BYTES:
-            raise RuntimeError(
-                f"Short MP4 is {video_info.file_size / 1048576:.2f} MB; Telegram Bot API sendVideo upload limit is 50 MB. "
-                "No Telegram post was made for this item."
-            )
         video = archive.read(video_info)
         if len(video) > MAX_VIDEO_BYTES:
-            raise RuntimeError("Extracted MP4 exceeds Telegram's 50 MB Bot API upload limit.")
+            video, compressed = compress_video_if_needed(video)
+            if compressed:
+                metadata["_telegram_compressed"] = True
+                metadata["_telegram_original_bytes"] = video_info.file_size
         return video, metadata
 
 def build_caption(item, metadata):
