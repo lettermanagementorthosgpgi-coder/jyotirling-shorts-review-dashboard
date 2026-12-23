@@ -433,9 +433,19 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-23T14:45:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "published",
       "created_at": "2026-12-23T07:23:46.772Z",
-      "started_at": "2026-12-23T19:59:35.258240+00:00"
+      "started_at": "2026-12-23T19:59:35.258240+00:00",
+      "telegram_message_id": 29,
+      "telegram_chat_id": -1003829634486,
+      "telegram_caption_length": 253,
+      "telegram_video_compressed": true,
+      "telegram_video_original_bytes": 56527144,
+      "telegram_video_uploaded_bytes": 45003257,
+      "telegram_video_saved_bytes": 11523887,
+      "telegram_caption_continuation": false,
+      "processed_at": "2026-12-23T20:00:05.280116+00:00",
+      "message": "Telegram confirmed the Short video post."
     },
     {
       "source_key": "Friday:926438951:scheduled:2026-12-23T15:45:00.000Z",
