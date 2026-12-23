@@ -4694,8 +4694,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-23T15:45:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-23T07:23:46.772Z"
+      "status": "uploading",
+      "created_at": "2026-12-23T07:23:46.772Z",
+      "started_at": "2026-12-23T08:06:50.543558+00:00"
     },
     {
       "source_key": "Friday:926459729:scheduled:2026-12-23T16:45:00.000Z",
