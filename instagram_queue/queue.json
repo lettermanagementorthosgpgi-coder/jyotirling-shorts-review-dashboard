@@ -8001,9 +8001,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-23T16:45:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2026-12-23T07:23:46.772Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2026-12-23T17:03:13.316821+00:00"
     }
   ]
 }
