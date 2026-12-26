@@ -2301,7 +2301,12 @@
       "started_at": "2026-12-26T16:46:02.991517+00:00",
       "threads_post_id": "18116504450629496",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2026-12-26T16:47:19.107353+00:00"
+      "processed_at": "2026-12-26T16:47:19.107353+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/Dha0HDIBUDs",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-26T16:47:12+0000",
+      "verification_checked_at": "2026-12-26T16:57:20.130559+00:00"
     }
   ]
 }
