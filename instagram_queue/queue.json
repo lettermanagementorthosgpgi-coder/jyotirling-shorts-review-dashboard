@@ -10825,9 +10825,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-26T16:45:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2026-12-26T09:31:22.474Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2026-12-26T16:46:00.040331+00:00"
     }
   ]
 }
