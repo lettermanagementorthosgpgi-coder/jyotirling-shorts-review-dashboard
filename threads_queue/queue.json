@@ -2296,8 +2296,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-26T16:45:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-26T09:31:22.474Z"
+      "status": "uploading",
+      "created_at": "2026-12-26T09:31:22.474Z",
+      "started_at": "2026-12-26T16:46:02.991517+00:00"
     }
   ]
 }
