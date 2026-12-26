@@ -5207,8 +5207,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-26T14:45:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-26T09:31:22.474Z"
+      "status": "uploading",
+      "created_at": "2026-12-26T09:31:22.474Z",
+      "started_at": "2026-12-26T09:58:15.718883+00:00"
     },
     {
       "source_key": "Friday:945514515:scheduled:2026-12-26T15:45:00.000Z",
