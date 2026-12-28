@@ -12190,9 +12190,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-28T13:30:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2026-12-28T07:55:08.936Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2026-12-28T13:31:20.885330+00:00"
     },
     {
       "source_key": "Friday:956992289:scheduled:2026-12-28T14:30:00.000Z",
