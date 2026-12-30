@@ -1713,8 +1713,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-30T14:30:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-30T06:10:30.055Z"
+      "status": "uploading",
+      "created_at": "2026-12-30T06:10:30.055Z",
+      "started_at": "2026-12-30T17:55:30.426101+00:00"
     }
   ]
 }
