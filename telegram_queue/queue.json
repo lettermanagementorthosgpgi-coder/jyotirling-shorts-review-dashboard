@@ -1713,9 +1713,11 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-30T14:30:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "error",
       "created_at": "2026-12-30T06:10:30.055Z",
-      "started_at": "2026-12-30T17:55:30.426101+00:00"
+      "started_at": "2026-12-30T17:55:30.426101+00:00",
+      "error": "The exact selected Short package was not found in the source Release.",
+      "processed_at": "2026-12-30T17:55:32.135809+00:00"
     }
   ]
 }
