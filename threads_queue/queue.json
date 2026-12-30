@@ -2939,7 +2939,12 @@
       "started_at": "2026-12-30T09:30:49.602127+00:00",
       "threads_post_id": "18135927709834171",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2026-12-30T09:31:36.909760+00:00"
+      "processed_at": "2026-12-30T09:31:36.909760+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/DhkVey-uVJ-",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-30T09:31:31+0000",
+      "verification_checked_at": "2026-12-30T09:35:39.785376+00:00"
     },
     {
       "source_key": "Friday:969682580:scheduled:2026-12-30T10:30:00.000Z",
