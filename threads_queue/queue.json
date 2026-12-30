@@ -3049,7 +3049,12 @@
       "started_at": "2026-12-30T14:30:57.671474+00:00",
       "threads_post_id": "18133027478304685",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2026-12-30T14:31:43.340830+00:00"
+      "processed_at": "2026-12-30T14:31:43.340830+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/Dhk30nRhZZX",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-30T14:31:36+0000",
+      "verification_checked_at": "2026-12-30T14:36:00.838398+00:00"
     }
   ]
 }
