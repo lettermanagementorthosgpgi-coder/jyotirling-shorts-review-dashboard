@@ -2895,7 +2895,12 @@
       "started_at": "2026-12-30T07:30:41.648462+00:00",
       "threads_post_id": "18114498923524619",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2026-12-30T07:31:25.529034+00:00"
+      "processed_at": "2026-12-30T07:31:25.529034+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/DhkHud-OL95",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2026-12-30T07:31:20+0000",
+      "verification_checked_at": "2026-12-30T07:41:56.783143+00:00"
     },
     {
       "source_key": "Friday:969672854:scheduled:2026-12-30T08:30:00.000Z",
