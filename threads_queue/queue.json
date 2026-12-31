@@ -3154,9 +3154,12 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-31T10:31:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "published",
       "created_at": "2026-12-31T05:33:57.241Z",
-      "started_at": "2026-12-31T10:35:57.343226+00:00"
+      "started_at": "2026-12-31T10:35:57.343226+00:00",
+      "threads_post_id": "18581633356075619",
+      "message": "Threads API confirmed the video post.",
+      "processed_at": "2026-12-31T10:37:15.476088+00:00"
     },
     {
       "source_key": "Friday:976154290:scheduled:2026-12-31T11:31:00.000Z",
