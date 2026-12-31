@@ -5882,8 +5882,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-31T06:31:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-31T05:33:57.241Z"
+      "status": "error",
+      "created_at": "2026-12-31T05:33:57.241Z",
+      "error": "Scheduled time has passed or is less than 10 minutes away. It was not published automatically; please add it again with a later time.",
+      "processed_at": "2026-12-31T11:49:28.124751+00:00"
     },
     {
       "source_key": "Friday:976139214:scheduled:2026-12-31T07:31:00.000Z",
@@ -5895,8 +5897,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-31T07:31:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-31T05:33:57.241Z"
+      "status": "error",
+      "created_at": "2026-12-31T05:33:57.241Z",
+      "error": "Scheduled time has passed or is less than 10 minutes away. It was not published automatically; please add it again with a later time.",
+      "processed_at": "2026-12-31T11:49:28.124778+00:00"
     },
     {
       "source_key": "Friday:976142967:scheduled:2026-12-31T08:31:00.000Z",
@@ -5908,8 +5912,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-31T08:31:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-31T05:33:57.241Z"
+      "status": "error",
+      "created_at": "2026-12-31T05:33:57.241Z",
+      "error": "Scheduled time has passed or is less than 10 minutes away. It was not published automatically; please add it again with a later time.",
+      "processed_at": "2026-12-31T11:49:28.124783+00:00"
     },
     {
       "source_key": "Friday:976146431:scheduled:2026-12-31T09:31:00.000Z",
@@ -5921,8 +5927,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-31T09:31:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-31T05:33:57.241Z"
+      "status": "error",
+      "created_at": "2026-12-31T05:33:57.241Z",
+      "error": "Scheduled time has passed or is less than 10 minutes away. It was not published automatically; please add it again with a later time.",
+      "processed_at": "2026-12-31T11:49:28.124787+00:00"
     },
     {
       "source_key": "Friday:976149700:scheduled:2026-12-31T10:31:00.000Z",
@@ -5934,8 +5942,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-31T10:31:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-31T05:33:57.241Z"
+      "status": "error",
+      "created_at": "2026-12-31T05:33:57.241Z",
+      "error": "Scheduled time has passed or is less than 10 minutes away. It was not published automatically; please add it again with a later time.",
+      "processed_at": "2026-12-31T11:49:28.124791+00:00"
     },
     {
       "source_key": "Friday:976154290:scheduled:2026-12-31T11:31:00.000Z",
@@ -5947,8 +5957,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2026-12-31T11:31:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2026-12-31T05:33:57.241Z"
+      "status": "error",
+      "created_at": "2026-12-31T05:33:57.241Z",
+      "error": "Scheduled time has passed or is less than 10 minutes away. It was not published automatically; please add it again with a later time.",
+      "processed_at": "2026-12-31T11:49:28.124795+00:00"
     },
     {
       "source_key": "Friday:976157908:scheduled:2026-12-31T12:31:00.000Z",
