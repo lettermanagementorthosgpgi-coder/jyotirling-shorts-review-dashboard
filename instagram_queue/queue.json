@@ -15434,9 +15434,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2027-01-01T09:36:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2027-01-01T05:38:51.294Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2027-01-01T09:41:00.704969+00:00"
     },
     {
       "source_key": "Friday:981988029:scheduled:2027-01-01T10:36:00.000Z",
