@@ -3069,8 +3069,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2027-01-01T08:36:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2027-01-01T05:38:51.294Z"
+      "status": "uploading",
+      "created_at": "2027-01-01T05:38:51.294Z",
+      "started_at": "2027-01-01T08:40:30.212058+00:00"
     },
     {
       "source_key": "Friday:981978026:scheduled:2027-01-01T09:36:00.000Z",
