@@ -3357,7 +3357,12 @@
       "started_at": "2027-01-01T09:40:40.501619+00:00",
       "threads_post_id": "18237828400333711",
       "message": "Threads API confirmed the video post.",
-      "processed_at": "2027-01-01T09:41:57.864057+00:00"
+      "processed_at": "2027-01-01T09:41:57.864057+00:00",
+      "threads_permalink": "https://www.threads.com/@shivmath2002/post/DhpgMyxBt-p",
+      "threads_username": "shivmath2002",
+      "threads_media_type": "VIDEO",
+      "threads_timestamp": "2027-01-01T09:41:52+0000",
+      "verification_checked_at": "2027-01-01T09:45:30.890063+00:00"
     },
     {
       "source_key": "Friday:981988029:scheduled:2027-01-01T10:36:00.000Z",
