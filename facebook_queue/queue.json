@@ -6200,8 +6200,9 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2027-01-01T14:36:00.000Z",
       "approved": true,
-      "status": "pending",
-      "created_at": "2027-01-01T05:38:51.294Z"
+      "status": "uploading",
+      "created_at": "2027-01-01T05:38:51.294Z",
+      "started_at": "2027-01-01T06:23:58.728218+00:00"
     },
     {
       "source_key": "Friday:982042504:scheduled:2027-01-01T15:36:00.000Z",
