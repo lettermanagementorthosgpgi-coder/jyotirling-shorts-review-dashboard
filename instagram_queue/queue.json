@@ -17071,9 +17071,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2027-01-02T15:30:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2027-01-02T05:32:44.066Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2027-01-02T15:30:48.751988+00:00"
     }
   ]
 }
