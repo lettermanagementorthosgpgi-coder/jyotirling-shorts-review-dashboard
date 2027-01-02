@@ -16133,9 +16133,10 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2027-01-02T06:30:00.000Z",
       "approved": true,
-      "status": "pending",
+      "status": "uploading",
       "created_at": "2027-01-02T05:32:44.066Z",
-      "hashtags": []
+      "hashtags": [],
+      "started_at": "2027-01-02T06:30:41.707777+00:00"
     },
     {
       "source_key": "Friday:987755387:scheduled:2027-01-02T07:30:00.000Z",
