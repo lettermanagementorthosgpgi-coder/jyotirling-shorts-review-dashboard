@@ -16133,10 +16133,122 @@
       "publish_mode": "scheduled",
       "scheduled_at": "2027-01-02T06:30:00.000Z",
       "approved": true,
-      "status": "uploading",
+      "status": "published",
       "created_at": "2027-01-02T05:32:44.066Z",
       "hashtags": [],
-      "started_at": "2027-01-02T06:30:41.707777+00:00"
+      "started_at": "2027-01-02T06:30:41.707777+00:00",
+      "instagram_container_id": "18032319890925878",
+      "instagram_media_id": "17897376798453822",
+      "upload_diagnostics": {
+        "stage": "resumable_video_transfer",
+        "container_id": "18032319890925878",
+        "source_video_bytes": 65940760,
+        "source_video_sha256": "de1debb2c7074f2c443745a9b1088de0437537545eb2affbb7de2bf429cd29d8",
+        "upload_video_bytes": 14488594,
+        "upload_video_sha256": "3b6258579edd6e4787310ff21700308afc0fa729e1b1d498f2fb105abc6248a2",
+        "source_probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 720,
+              "height": 1280,
+              "pix_fmt": "yuv420p",
+              "r_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio",
+              "r_frame_rate": "0/0"
+            }
+          ],
+          "format": {
+            "duration": "120.166667",
+            "size": "65940760"
+          }
+        },
+        "upload_probe": {
+          "programs": [],
+          "stream_groups": [],
+          "streams": [
+            {
+              "codec_name": "h264",
+              "codec_type": "video",
+              "width": 720,
+              "height": 1280,
+              "pix_fmt": "yuv420p",
+              "r_frame_rate": "30/1"
+            },
+            {
+              "codec_name": "aac",
+              "codec_type": "audio",
+              "r_frame_rate": "0/0"
+            }
+          ],
+          "format": {
+            "duration": "120.170000",
+            "size": "14488594"
+          }
+        },
+        "upload_host": "rupload.facebook.com",
+        "upload_path": "/ig-api-upload/v27.0/18032319890925878",
+        "upload_method": "streamed_local_file_binary_post",
+        "offset": 0,
+        "bytes_sent_from_runner": 14488594,
+        "http_status": 400,
+        "elapsed_seconds": 32.92,
+        "response_body": "{\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}",
+        "response_headers": {},
+        "container_status_after_failure": {
+          "id": "18032319890925878",
+          "status": "Finished: Media has been uploaded and it is ready to be published.",
+          "status_code": "FINISHED",
+          "video_status": {
+            "uploading_phase": {
+              "status": "error",
+              "bytes_transferred": 0,
+              "source_file_size": 0,
+              "errors": [
+                {
+                  "code": 1363008,
+                  "message": "OIL Error[FILE_DELETED: 7]: File deleted.Caused by exception: facebook_crude_OILException"
+                }
+              ]
+            },
+            "processing_phase": {
+              "status": "error"
+            }
+          }
+        },
+        "bytes_transferred_reported": 0,
+        "upload_reconciled": "container_already_finished",
+        "final_container_status": {
+          "id": "18032319890925878",
+          "status": "Finished: Media has been uploaded and it is ready to be published.",
+          "status_code": "FINISHED",
+          "video_status": {
+            "uploading_phase": {
+              "status": "error",
+              "bytes_transferred": 0,
+              "source_file_size": 0,
+              "errors": [
+                {
+                  "code": 1363008,
+                  "message": "OIL Error[FILE_NOT_FOUND: 6]: File not found.Caused by exception: facebook_crude_OILException"
+                }
+              ]
+            },
+            "processing_phase": {
+              "status": "error"
+            }
+          }
+        },
+        "published_media_id": "17897376798453822"
+      },
+      "processed_at": "2027-01-02T06:31:41.573665+00:00",
+      "message": "Instagram confirmed Reel publishing."
     },
     {
       "source_key": "Friday:987755387:scheduled:2027-01-02T07:30:00.000Z",
